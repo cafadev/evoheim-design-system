@@ -1,818 +1,728 @@
 <!doctype html>
-<html lang="es" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evoheim Design System</title>
+<meta name="description" content="Evoheim's design system: one stylesheet, no build, no JavaScript.">
+<!-- Written by build-catalogue.py. Edit that file, not this one. -->
+<script>try{var t=localStorage.getItem('evh-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@600&display=swap">
 <link rel="stylesheet" href="evoheim.css">
 <style>
-  /* ── Catalogue chrome. Not part of the library. ── */
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; }
-
-  .cat-header {
-    position: sticky; top: 0; z-index: 100;
-    display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
-    padding: 0.875rem 1.5rem;
-    background: var(--evh-glass-bg-heavy);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--evh-glass-border);
-  }
-  .cat-brand { display: flex; align-items: center; gap: 0.75rem; margin-right: auto; }
-  /* La "E" oficial, en currentColor: hereda el acento en vez de traerse el
-     carmesí antiguo de Evoheim. */
-  .cat-mark { width: 1.35rem; height: 1.35rem; color: var(--evh-accent); flex-shrink: 0; }
-  .cat-controls { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
-  .cat-control { display: flex; align-items: center; gap: 0.5rem; }
-
-  .cat-seg { display: inline-flex; padding: 2px; border-radius: 9999px; border: 1px solid var(--evh-border); }
-  .cat-seg button {
-    padding: 0.25rem 0.7rem; border: none; border-radius: 9999px; background: transparent;
-    color: var(--evh-text-subtle); font: inherit; font-size: 0.7rem; font-weight: 700;
-    cursor: pointer; transition: all 150ms;
-  }
-  .cat-seg button[aria-pressed="true"] { background: var(--evh-accent-bg); color: var(--evh-accent); }
-
-  .cat-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; padding: 2rem 1.5rem 6rem; max-width: 84rem; margin: 0 auto; }
-  @media (max-width: 62rem) { .cat-layout { grid-template-columns: 1fr; } .cat-nav { display: none; } }
-
-  /* min-width:0 — un grid item mide auto por defecto, así que el <pre> del
-     snippet empujaba la página entera a scroll horizontal. */
-  .cat-main { min-width: 0; }
-  .cat-nav { position: sticky; top: 5.5rem; align-self: start; max-height: calc(100vh - 7rem); overflow: auto; }
-  .cat-nav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-  .cat-nav a {
-    display: block; padding: 0.4rem 0.75rem; border-radius: 0.6rem; text-decoration: none;
-    color: var(--evh-text-subtle); font-size: 0.8125rem; font-weight: 600; transition: all 150ms;
-  }
-  .cat-nav a:hover { background: var(--evh-wash); color: var(--evh-text-heading); }
-  .cat-nav .cat-nav__count { float: right; color: var(--evh-text-muted); font-size: 0.7rem; font-weight: 700; }
-
-  .cat-section { margin-bottom: 3.5rem; scroll-margin-top: 6rem; }
-  .cat-section__head { margin-bottom: 1.25rem; }
-  .cat-section__head p { margin: 0.4rem 0 0; max-width: 46rem; color: var(--evh-text-subtle); font-size: 0.875rem; line-height: 1.6; }
-
-  /* Sin overflow:hidden — recortaría los popovers que se abren dentro del
-     preview, que es justamente lo que hay que poder ver. Las esquinas se
-     redondean en los hijos. */
-  .cat-demo { position: relative; margin-bottom: 1rem; border: 1px solid var(--evh-border); border-radius: 1.25rem; background: var(--evh-surface); }
-  .cat-demo__bar:first-child { border-radius: 1.25rem 1.25rem 0 0; }
-  /* Las tarjetas hermanas están posicionadas, así que la siguiente pinta encima
-     del popover de la anterior. Sólo la que tiene algo abierto sube de capa. */
-  .cat-demo:has(.is-open) { z-index: 20; }
-
-  .cat-demo > :last-child, .cat-demo__code pre { border-radius: 0 0 1.25rem 1.25rem; }
-  .cat-demo__bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--evh-border-subtle); }
-  .cat-demo__name { color: var(--evh-text-heading); font-size: 0.75rem; font-weight: 700; letter-spacing: -0.01em; }
-  .cat-demo__from { color: var(--evh-text-muted); font-size: 0.7rem; font-family: var(--evh-font-mono); }
-  .cat-demo__copy { margin-left: auto; }
-  .cat-demo__preview { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.75rem 1.5rem; background: var(--evh-page); }
-  .cat-demo__preview--block { display: block; }
-  .cat-demo__preview--dark-only { }
-  .cat-demo__code { border-top: 1px solid var(--evh-border-subtle); }
-  .cat-demo__code summary {
-    padding: 0.5rem 1rem; cursor: pointer; color: var(--evh-text-subtle);
-    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-  }
-  .cat-demo__code summary:hover { color: var(--evh-text-heading); }
-  .cat-demo__code pre {
-    margin: 0; padding: 1rem 1.25rem; overflow: auto;
-    background: var(--evh-surface-raised); color: var(--evh-text-body);
-    font-family: var(--evh-font-mono); font-size: 0.75rem; line-height: 1.6;
-  }
-
-  .cat-note { margin: 0 0 1.25rem; padding: 0.875rem 1.125rem; border-left: 2px solid var(--evh-accent); border-radius: 0 0.6rem 0.6rem 0; background: var(--evh-accent-bg-subtle); color: var(--evh-text-body); font-size: 0.8125rem; line-height: 1.6; }
-  .cat-note code, .cat-inline-code { font-family: var(--evh-font-mono); font-size: 0.95em; color: var(--evh-accent); }
-
-  .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; width: 100%; }
-  .cat-stack { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
-  .cat-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  .cat-w-20 { width: 20rem; max-width: 100%; }
+  /* The catalogue's own layout. Not part of the system. */
+  html { scroll-padding-top: 24px; }
+  .cat-section { display: flex; flex-direction: column; gap: 32px; padding-top: 40px; }
+  .cat-section > .evh-heading { font-size: var(--evh-text-2xl); font-weight: 300; letter-spacing: -.025em; }
+  .cat-intro { max-width: 64ch; margin-top: -22px; }
+  .cat-demo { min-width: 0; }
+  .cat-demo__bar { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: 8px; }
+  .cat-demo__preview { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
+  .cat-demo__preview.is-block { display: block; }
+  .cat-demo__note { max-width: 72ch; margin: 12px 0 0; color: var(--evh-text-body); font-size: var(--evh-text-sm); }
+  .cat-code summary { width: fit-content; padding: 12px 0 0; color: var(--evh-text-subtle); font-size: var(--evh-text-sm); cursor: pointer; }
+  .cat-code summary:hover { color: var(--evh-text-heading); }
+  .cat-code pre, .cat-pre { margin: 8px 0 0; padding: 16px 20px; overflow: auto; border-radius: var(--evh-radius-lg); background: var(--evh-tint); color: var(--evh-text-body); font: 400 12px/1.6 var(--evh-font-mono); }
+  code { color: var(--evh-text-heading); font-family: var(--evh-font-mono); font-size: .94em; }
+  .cat-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+  .cat-swatch { display: flex; align-items: center; gap: 12px; }
+  .cat-swatch i { flex: none; width: 36px; height: 36px; border: 1px solid var(--evh-border-strong); border-radius: 6px; }
+  .cat-end { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--evh-border); }
+  .cat-end a { color: var(--evh-text-heading); }
 </style>
 </head>
-
 <body class="evh-base">
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-filter" viewBox="0 0 16 16"><path d="M2 4h12M4.5 8h7M7 12h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3l9 16H3l9-16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-expand" viewBox="0 0 16 16"><path d="M6 2H2v4M10 14h4v-4M14 6V2h-4M2 10v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v2M8 13v2M15 8h-2M3 8H1M12.9 3.1l-1.4 1.4M4.5 11.5l-1.4 1.4M12.9 12.9l-1.4-1.4M4.5 4.5L3.1 3.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
-  <symbol id="i-logout" viewBox="0 0 16 16"><path d="M6 2H3v12h3M10 11l3-3-3-3M13 8H6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5v16h4M14 16l4-4-4-4M18 12H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 6V5h14v1M12 5v14M9 19h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M6 4l12 8-5.5 1.5L10 19z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h4L19 9l-4-4L5 15z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 4s6 6 6 10a6 6 0 0 1-12 0c0-4 6-10 6-10Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
-
-<header class="cat-header">
-  <div class="cat-brand">
-    <svg class="cat-mark" viewBox="0 12 542 700" role="img" aria-label="Evoheim">
-      <g transform="translate(-83,712) scale(1,-1)">
-        <path fill="currentColor" d="M83 0V700H612V570H244V418H569V292H244V130H625V0Z"/>
-      </g>
-    </svg>
-    <span>
-      <span class="evh-heading" style="font-size:1rem">Evoheim Design System</span>
-      <span class="evh-subtitle" style="display:block">37 componentes · HTML + CSS · sin build</span>
-    </span>
-  </div>
-
-  <div class="cat-controls">
-    <div class="cat-control">
-      <span class="evh-label">Tema</span>
-      <div class="cat-seg" id="theme-seg">
-        <button type="button" data-theme-set="light">Claro</button>
-        <button type="button" data-theme-set="dark" aria-pressed="true">Oscuro</button>
+<div class="evh-shell">
+  <nav class="evh-nav" aria-label="Sections">
+    <a class="evh-brand" href="#start"><svg viewBox="18 2.34 64 85.66" aria-hidden="true"><path d="M22 88V36L50 8L78 36V88M22 64L50 36L78 64" fill="none" stroke="currentColor" stroke-width="8"/></svg><b>EVOHEIM</b></a>
+    <ul class="evh-nav__list">
+      <li><a class="evh-nav__item" href="#start"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg><span class="evh-nav__label" data-es="Inicio">Start</span></a></li>
+      <li><a class="evh-nav__item" href="#layout"><svg width="20" height="20" aria-hidden="true"><use href="#i-layout"/></svg><span class="evh-nav__label" data-es="Estructura">Layout</span></a></li>
+      <li><a class="evh-nav__item" href="#type"><svg width="20" height="20" aria-hidden="true"><use href="#i-type"/></svg><span class="evh-nav__label" data-es="Tipografía">Type</span></a></li>
+      <li><a class="evh-nav__item" href="#actions"><svg width="20" height="20" aria-hidden="true"><use href="#i-cursor"/></svg><span class="evh-nav__label" data-es="Acciones">Actions</span></a></li>
+      <li><a class="evh-nav__item" href="#surfaces"><svg width="20" height="20" aria-hidden="true"><use href="#i-box"/></svg><span class="evh-nav__label" data-es="Superficies">Surfaces</span></a></li>
+      <li><a class="evh-nav__item" href="#data"><svg width="20" height="20" aria-hidden="true"><use href="#i-chart"/></svg><span class="evh-nav__label" data-es="Datos">Data</span></a></li>
+      <li><a class="evh-nav__item" href="#status"><svg width="20" height="20" aria-hidden="true"><use href="#i-drop"/></svg><span class="evh-nav__label" data-es="Estado">Status</span></a></li>
+      <li><a class="evh-nav__item" href="#people"><svg width="20" height="20" aria-hidden="true"><use href="#i-people"/></svg><span class="evh-nav__label" data-es="Personas">People</span></a></li>
+      <li><a class="evh-nav__item" href="#input"><svg width="20" height="20" aria-hidden="true"><use href="#i-edit"/></svg><span class="evh-nav__label" data-es="Entrada">Input</span></a></li>
+      <li><a class="evh-nav__item" href="#overlays"><svg width="20" height="20" aria-hidden="true"><use href="#i-layers"/></svg><span class="evh-nav__label" data-es="Capas">Overlays</span></a></li>
+      <li><a class="evh-nav__item" href="#tokens"><svg width="20" height="20" aria-hidden="true"><use href="#i-settings"/></svg><span class="evh-nav__label" data-es="Tokens">Tokens</span></a></li>
+    </ul>
+  </nav>
+  <main class="evh-page">
+    <a class="evh-brand" href="#start"><svg viewBox="18 2.34 64 85.66" aria-hidden="true"><path d="M22 88V36L50 8L78 36V88M22 64L50 36L78 64" fill="none" stroke="currentColor" stroke-width="8"/></svg><b>EVOHEIM</b></a>
+    <header class="evh-page-head" id="start">
+      <div>
+        <h1 class="evh-title">Design system</h1>
+        <p class="evh-subtitle" data-es="Una hoja de estilos para todos los productos de Evoheim. Sin build y sin JavaScript.">One stylesheet for every Evoheim product. No build and no JavaScript.</p>
       </div>
+      <div class="evh-actions">
+        <div class="evh-segment" id="lang" role="group" aria-label="Language / Idioma"><button data-lang="en" aria-pressed="true">English</button><button data-lang="es" aria-pressed="false">Español</button></div>
+        <button class="evh-btn evh-btn--sm" id="theme" type="button"><svg width="16" height="16" aria-hidden="true"><use href="#i-theme"/></svg><span data-es="Tema">Theme</span></button>
+        <a class="evh-btn evh-btn--primary evh-btn--sm" href="example.html"><span data-es="Abrir la pantalla de ejemplo">Open the example screen</span></a>
+      </div>
+    </header>
+    <div class="evh-grid evh-grid--2">
+      <section class="evh-panel">
+        <div class="evh-panel__head"><h2 class="evh-panel__title" data-es="Cuatro reglas">Four rules</h2></div>
+        <ul class="evh-rows">
+        <li class="evh-row"><div class="evh-row__main"><b data-es="Un solo plano">One plane</b><small data-es="La página y la navegación lo comparten. Una línea fina las separa.">The page and the navigation share it. One hairline divides them.</small></div></li>
+        <li class="evh-row"><div class="evh-row__main"><b data-es="Un tinte leve por componente">A faint tint per component</b><small data-es="Él solo marca los límites. Sin bordes y sin sombras.">It alone sets the limits. No borders and no shadows.</small></div></li>
+        <li class="evh-row"><div class="evh-row__main"><b data-es="Un botón sólido por vista">One solid button per view</b><small data-es="La acción principal. Todo lo demás es un contorno.">The main action. Everything else is an outline.</small></div></li>
+        <li class="evh-row"><div class="evh-row__main"><b data-es="El dorado es Evoheim">Gold is Evoheim</b><small data-es="Para el logo, el anillo de foco y el valor actual de un gráfico.">For the logo, the focus ring and the current value of a chart.</small></div></li>
+        </ul>
+      </section>
+      <section class="evh-panel">
+        <div class="evh-panel__head"><h2 class="evh-panel__title" data-es="Empezar un proyecto">Start a project</h2></div>
+        <div class="evh-panel__body evh-stack">
+          <p class="evh-text" data-es="Agrega el enlace con una versión fija. Para una página completa, copia &lt;code&gt;example.html&lt;/code&gt;.">Add the link with a fixed version. For a whole page, copy <code>example.html</code>.</p>
+          <pre class="cat-pre" style="margin:0;padding:0;background:none">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/cafadev/evoheim-design-system@v2.0.0/evoheim.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;evh-base&quot;&gt;
+  &lt;button class=&quot;evh-btn evh-btn--primary&quot;&gt;New project&lt;/button&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+      </section>
     </div>
+
+    <section class="cat-section" id="layout">
+      <h2 class="evh-heading" data-es="Estructura">Layout</h2>
+      <p class="evh-text cat-intro" data-es="La página, la navegación y el contenido comparten un solo plano. Este catálogo usa la misma estructura.">The page, the navigation and the content share one plane. This catalogue is built with the same shell.</p>
+      <article class="cat-demo" data-name="Page header">
+        <div class="cat-demo__preview is-block">
+<header class="evh-page-head">
+  <div>
+    <p class="evh-page-head__path"><a href="#">Clients</a> <span>Acme Corp</span></p>
+    <h1 class="evh-title">Client portal</h1>
+    <p class="evh-subtitle">Project led by Ana Ruiz</p>
+  </div>
+  <div class="evh-actions">
+    <button class="evh-btn">Edit project</button>
+    <button class="evh-btn evh-btn--primary"><svg class="evh-btn__icon" width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>Draft contract</button>
   </div>
 </header>
-
-<div class="cat-layout">
-  <nav class="cat-nav" aria-label="Secciones">
-    <ol>
-      <li><a href="#uso">Cómo usarlo</a></li>
-      <li><a href="#tipografia">Tipografía <span class="cat-nav__count">7</span></a></li>
-      <li><a href="#accion">Acción <span class="cat-nav__count">2</span></a></li>
-      <li><a href="#superficie">Superficie <span class="cat-nav__count">3</span></a></li>
-      <li><a href="#datos">Datos y estado <span class="cat-nav__count">11</span></a></li>
-      <li><a href="#personas">Personas <span class="cat-nav__count">5</span></a></li>
-      <li><a href="#entrada">Entrada <span class="cat-nav__count">5</span></a></li>
-      <li><a href="#overlay">Overlay <span class="cat-nav__count">4</span></a></li>
-      <li><a href="#tokens">Tokens</a></li>
-    </ol>
-  </nav>
-
-  <main class="cat-main">
-
-    <!-- ═══════════ USO ═══════════ -->
-    <section class="cat-section" id="uso">
-      <div class="cat-section__head">
-        <h1 class="evh-title">Cómo usarlo</h1>
-        <p>
-          Una etiqueta y ya. Sin build, sin dependencias, sin JavaScript en la librería.
-          Funciona igual con HTMX, Svelte, Vue, Astro o HTML plano.
-        </p>
-      </div>
-      <div class="cat-demo">
-        <div class="cat-demo__bar"><span class="cat-demo__name">Integración</span></div>
-        <pre style="margin:0;padding:1rem 1.25rem;overflow:auto;background:var(--evh-surface-raised);font-family:var(--evh-font-mono);font-size:0.75rem;line-height:1.7">&lt;link rel="stylesheet" href="evoheim.css"&gt;
-&lt;body class="evh-base"&gt;
-  &lt;button class="evh-btn evh-btn--primary"&gt;Crear tarea&lt;/button&gt;
-&lt;/body&gt;</pre>
-      </div>
-      <p class="cat-note">
-        <strong>Para otro producto del ecosistema:</strong> copia <code>evoheim.css</code> tal cual. El acento
-        ámbar es del ecosistema, no del producto — no lo cambies por app. Vive en un solo sitio
-        (<code>--evh-accent</code>) y todas las superficies traslúcidas salen de ahí por
-        <code>color-mix()</code>, así que si algún día el ámbar cambia, cambia en una línea.
-      </p>
-    </section>
-
-    <!-- ═══════════ TIPOGRAFÍA ═══════════ -->
-    <section class="cat-section" id="tipografia">
-      <div class="cat-section__head">
-        <h2 class="evh-heading">Tipografía</h2>
-        <p>Jerarquía por peso, no por color: 900 contra 500. Las líneas meta van en mayúsculas con tracking amplio.</p>
-      </div>
-
-      <article class="cat-demo" data-name="Title · Heading · Subheading" data-from="BaseTitle / BaseHeading / BaseSubheading">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<h1 class="evh-title">DASHBOARD</h1>
-<h2 class="evh-heading">Portafolio de proyectos</h2>
-<h3 class="evh-subheading">Entregas de este trimestre</h3>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Subtitle · Text · Muted · Label" data-from="BaseSubtitle / BaseText / BaseMuted / BaseLabel">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<p class="evh-subtitle">Gestiona tu portafolio de proyectos</p>
-<p class="evh-text">Texto de cuerpo. Neutro, medio, legible en párrafos largos.</p>
-<span class="evh-muted">Actualizado hace 2 días</span>
-<div><span class="evh-label">Estado del sistema</span></div>
+      <article class="cat-demo" data-name="Metrics">
+        <div class="cat-demo__preview is-block">
+<div class="evh-metrics">
+  <div class="evh-metric"><span class="evh-metric__value">$80,867</span><span class="evh-metric__meta">56% of $143,800 contracted</span><span class="evh-metric__label">Collected</span></div>
+  <div class="evh-metric"><span class="evh-metric__value">$62,933</span><span class="evh-metric__meta evh-metric__meta--bad">$10,967 late</span><span class="evh-metric__label">Outstanding</span></div>
+  <div class="evh-metric"><span class="evh-metric__value">3</span><span class="evh-metric__meta">of 9 projects</span><span class="evh-metric__label">In delivery</span></div>
+</div>
+        </div>
+        <p class="cat-demo__note" data-es="Tres por pantalla como máximo: un número, una línea que lo explica y su nombre.">Three per screen at most: a number, one line that explains it, and its name.</p>
+      </article>
+      <article class="cat-demo" data-name="Grid with aside">
+        <div class="cat-demo__preview is-block">
+<div class="evh-grid evh-grid--aside">
+  <div class="evh-card">Main content</div>
+  <div class="evh-card">Aside</div>
+</div>
+        </div>
+        <p class="cat-demo__note" data-es="&lt;code&gt;--2&lt;/code&gt; y &lt;code&gt;--3&lt;/code&gt; hacen columnas iguales. Todas pasan a una sola columna por debajo de 960px."><code>--2</code> and <code>--3</code> make equal columns. All of them become one column under 960px.</p>
+      </article>
+    </section>
+    <section class="cat-section" id="type">
+      <h2 class="evh-heading" data-es="Tipografía">Type</h2>
+      <p class="evh-text cat-intro" data-es="La jerarquía sale del tamaño y de la tinta. Los títulos son ligeros y nada baja de 11px.">Hierarchy comes from size and ink. Titles are light, and nothing goes under 11px.</p>
+      <article class="cat-demo" data-name="Titles">
+        <div class="cat-demo__preview is-block">
+<h1 class="evh-title">Saturday, December 26</h1>
+<h2 class="evh-heading">Client portal</h2>
+<h3 class="evh-subheading">Phases and payments</h3>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Text">
+        <div class="cat-demo__preview is-block">
+<p class="evh-text">Body text for paragraphs that people read from start to end.</p>
+<p class="evh-subtitle">The line under a page title</p>
+<span class="evh-label">Next payment</span> <span class="evh-muted">updated 2 days ago</span>
         </div>
       </article>
     </section>
-
-    <!-- ═══════════ ACCIÓN ═══════════ -->
-    <section class="cat-section" id="accion">
-      <div class="cat-section__head">
-        <h2 class="evh-heading">Acción</h2>
-        <p>Tres intensidades: <span class="cat-inline-code">ghost</span> para barras de herramientas, <span class="cat-inline-code">link</span> dentro de un texto, <span class="cat-inline-code">primary</span> para la acción con acento.</p>
-      </div>
-
-      <article class="cat-demo" data-name="Button" data-from="BaseButton">
+    <section class="cat-section" id="actions">
+      <h2 class="evh-heading" data-es="Acciones">Actions</h2>
+      <p class="evh-text cat-intro" data-es="Un botón sólido por vista: la acción principal. Los demás son un contorno.">One solid button per view: the main action. The rest are an outline.</p>
+      <article class="cat-demo" data-name="Button">
         <div class="cat-demo__preview">
-<button class="evh-btn evh-btn--ghost"><svg class="evh-btn__icon"><use href="#i-expand"/></svg>Expandir</button>
-<button class="evh-btn evh-btn--primary"><svg class="evh-btn__icon"><use href="#i-plus"/></svg>Crear tarea</button>
-<button class="evh-btn evh-btn--link">Ver todo</button>
-<button class="evh-btn evh-btn--solid">Guardar cambios</button>
-<button class="evh-btn evh-btn--danger">Eliminar</button>
-<button class="evh-btn evh-btn--primary evh-btn--sm">Pequeño</button>
-<button class="evh-btn evh-btn--primary" disabled>Deshabilitado</button>
+<button class="evh-btn evh-btn--primary"><svg class="evh-btn__icon" width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>New project</button>
+<button class="evh-btn">Edit project</button>
+<button class="evh-btn evh-btn--ghost">Cancel</button>
+<button class="evh-btn evh-btn--link">See all</button>
+<button class="evh-btn evh-btn--danger">Delete</button>
+<button class="evh-btn evh-btn--sm">Mark paid</button>
+<button class="evh-btn evh-btn--icon" aria-label="More actions"><svg class="evh-btn__icon" width="16" height="16" aria-hidden="true"><use href="#i-more"/></svg></button>
+<button class="evh-btn evh-btn--primary" disabled>Save</button>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Dropdown button + menu" data-from="BaseDropdownButton">
+      <article class="cat-demo" data-name="Segment">
+        <div class="cat-demo__preview">
+<div class="evh-segment" role="group" aria-label="Language">
+  <button aria-pressed="true">English</button>
+  <button aria-pressed="false">Español</button>
+</div>
+        </div>
+        <p class="cat-demo__note" data-es="Para dos a cuatro valores. Si hay más, usa un select.">For two to four values. With more, use a select.</p>
+      </article>
+      <article class="cat-demo" data-name="Dropdown button">
         <div class="cat-demo__preview">
 <div class="evh-dropdown" data-dropdown>
   <button class="evh-dropdown-btn" type="button" aria-haspopup="menu" aria-expanded="false">
-    <span class="evh-avatar evh-avatar--primary evh-avatar--sm">AR</span>
-    <span class="evh-dropdown-btn__content">
-      <span class="evh-dropdown-btn__label">Alex</span>
-      <span class="evh-label">Admin</span>
-    </span>
-    <svg class="evh-dropdown-btn__chevron" width="12" height="12"><use href="#i-chevron"/></svg>
+    <span class="evh-avatar evh-avatar--primary">AR</span>
+    <span class="evh-dropdown-btn__content"><span class="evh-dropdown-btn__label">Ana</span><span class="evh-label">Sales</span></span>
+    <svg class="evh-dropdown-btn__chevron" width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
   </button>
   <div class="evh-popover">
     <ul class="evh-menu" role="menu">
-      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="18" height="18"><use href="#i-settings"/></svg></span><span class="evh-menu__text">Ajustes</span></button></li>
-      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="18" height="18"><use href="#i-filter"/></svg></span><span class="evh-menu__text">Preferencias</span></button></li>
+      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="16" height="16" aria-hidden="true"><use href="#i-settings"/></svg></span><span class="evh-menu__text">Settings</span></button></li>
       <li><hr class="evh-menu__separator"></li>
-      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="18" height="18"><use href="#i-logout"/></svg></span><span class="evh-menu__text">Cerrar sesión</span></button></li>
+      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="16" height="16" aria-hidden="true"><use href="#i-logout"/></svg></span><span class="evh-menu__text">Sign out</span></button></li>
     </ul>
   </div>
 </div>
         </div>
-      </article>
-      <p class="cat-note">
-        El menú abre añadiendo <code>.is-open</code> al <code>.evh-dropdown</code>. En HTMX es un
-        <code>hx-on:click</code>; en Svelte, <code>class:is-open</code>; en Vue, <code>:class</code>.
-        La librería no trae el listener.
-      </p>
-    </section>
-
-    <!-- ═══════════ SUPERFICIE ═══════════ -->
-    <section class="cat-section" id="superficie">
-      <div class="cat-section__head">
-        <h2 class="evh-heading">Superficie</h2>
-        <p>Glassmorphism sobre el lienzo mate. La variante interactiva levanta la tarjeta y enciende un lavado de acento al pasar el cursor.</p>
-      </div>
-
-      <article class="cat-demo" data-name="Card" data-from="BaseCard">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="cat-grid">
-  <div class="evh-card">
-    <span class="evh-label">Bundle</span>
-    <h3 class="evh-subheading" style="margin-top:0.5rem">Search Revamp</h3>
-    <p class="evh-text" style="margin-top:0.5rem">Tarjeta estática, sin hover.</p>
-  </div>
-  <div class="evh-card evh-card--interactive">
-    <span class="evh-label">Bundle</span>
-    <h3 class="evh-subheading" style="margin-top:0.5rem">Billing Migration</h3>
-    <p class="evh-text" style="margin-top:0.5rem">Interactiva: pasa el cursor por encima.</p>
-  </div>
-</div>
-        </div>
-      </article>
-
-      <article class="cat-demo" data-name="Table card" data-from="BaseTableCard">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="evh-table-card evh-table-card--p-sm">
-  <p class="evh-text" style="margin:0">Mismo aspecto, sin <code class="cat-inline-code">backdrop-filter</code>: no atrapa modales ni popovers de las filas.</p>
-</div>
-        </div>
-      </article>
-
-      <article class="cat-demo" data-name="Divider" data-from="BaseDivider">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="cat-stack">
-  <hr class="evh-divider">
-  <div class="cat-row" style="height:2rem">
-    <span class="evh-muted">Izquierda</span>
-    <div class="evh-divider evh-divider--vertical"></div>
-    <span class="evh-muted">Derecha</span>
-  </div>
-</div>
-        </div>
+        <p class="cat-demo__note" data-es="Se abre cuando tu código agrega &lt;code&gt;.is-open&lt;/code&gt; a &lt;code&gt;.evh-dropdown&lt;/code&gt;. El sistema no trae JavaScript.">It opens when your code adds <code>.is-open</code> to <code>.evh-dropdown</code>. The system has no JavaScript.</p>
       </article>
     </section>
-
-    <!-- ═══════════ DATOS Y ESTADO ═══════════ -->
-    <section class="cat-section" id="datos">
-      <div class="cat-section__head">
-        <h2 class="evh-heading">Datos y estado</h2>
-        <p>Los colores de estado van apagados a propósito: en el lienzo mate la paleta saturada se lee como un arcoíris.</p>
-      </div>
-
-      <article class="cat-demo" data-name="Tag" data-from="BaseTag">
-        <div class="cat-demo__preview">
-<span class="evh-tag evh-tag--primary">Primary</span>
-<span class="evh-tag evh-tag--secondary">Secondary</span>
-<span class="evh-tag evh-tag--success">Success</span>
-<span class="evh-tag evh-tag--info">Info</span>
-<span class="evh-tag evh-tag--warn">Warn</span>
-<span class="evh-tag evh-tag--danger">Danger</span>
-<span class="evh-tag evh-tag--muted">Muted</span>
-<span class="evh-tag evh-tag--success evh-tag--sm"><span class="evh-tag__dot"></span>Con punto</span>
-<span class="evh-tag evh-tag--info evh-tag--xs">XS</span>
+    <section class="cat-section" id="surfaces">
+      <h2 class="evh-heading" data-es="Superficies">Surfaces</h2>
+      <p class="evh-text cat-intro" data-es="Un componente es un tinte leve sobre la página. Sin borde y sin sombra.">A component is a faint tint on the page. No border and no shadow.</p>
+      <article class="cat-demo" data-name="Panel with rows">
+        <div class="cat-demo__preview is-block">
+<section class="evh-panel">
+  <div class="evh-panel__head"><h3 class="evh-panel__title">Needs attention <small>3</small></h3></div>
+  <ul class="evh-rows">
+    <li class="evh-row"><div class="evh-row__main"><b><a class="evh-row__link" href="#">Late payment</a></b><small>Fleet tracker, installment 2 of 5</small></div><div class="evh-row__end"><span class="evh-tag evh-tag--danger">49 days late</span></div></li>
+    <li class="evh-row"><div class="evh-row__main"><b><a class="evh-row__link" href="#">Awaiting signature</a></b><small>Web redesign, Grace Hopper</small></div><div class="evh-row__end"><small>today</small></div></li>
+    <li class="evh-row"><div class="evh-row__main"><b><a class="evh-row__link" href="#">Blocked work</a></b><small>Client invitations</small></div><div class="evh-row__end"><small>Jan 7</small></div></li>
+  </ul>
+</section>
+        </div>
+        <p class="cat-demo__note" data-es="Con &lt;code&gt;.evh-row__link&lt;/code&gt; toda la fila abre el enlace.">With <code>.evh-row__link</code> the whole row opens the link.</p>
+      </article>
+      <article class="cat-demo" data-name="Panel with body and footer">
+        <div class="cat-demo__preview is-block">
+<section class="evh-panel">
+  <div class="evh-panel__head"><h3 class="evh-panel__title">Contract</h3><button class="evh-btn evh-btn--sm">Edit</button></div>
+  <div class="evh-panel__body">
+    <dl class="evh-facts">
+      <div><dt>Sent to</dt><dd>Grace Hopper</dd></div>
+      <div><dt>Issued</dt><dd>Dec 26, 2026</dd></div>
+    </dl>
+  </div>
+  <div class="evh-panel__foot"><span>Valid for 15 days</span><button class="evh-btn evh-btn--link">Open</button></div>
+</section>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Status tag" data-from="BaseTagStatus">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="cat-row">
-  <span class="evh-status" data-status="draft"><span class="evh-status__dot"></span>Draft</span>
-  <span class="evh-status" data-status="ready"><span class="evh-status__dot"></span>Ready</span>
-  <span class="evh-status" data-status="in-progress"><span class="evh-status__dot"></span>In Progress</span>
-  <span class="evh-status" data-status="review"><span class="evh-status__dot"></span>Review</span>
-  <span class="evh-status" data-status="blocked"><span class="evh-status__dot"></span>Blocked</span>
-  <span class="evh-status" data-status="on-hold"><span class="evh-status__dot"></span>On Hold</span>
-  <span class="evh-status" data-status="done"><span class="evh-status__dot"></span>Done</span>
-  <span class="evh-status" data-status="cancelled"><span class="evh-status__dot"></span>Cancelled</span>
-</div>
-<div class="cat-row" style="margin-top:1rem">
-  <button class="evh-status evh-status--switchable" data-status="in-progress"><span class="evh-status__dot"></span>In Progress</button>
-  <button class="evh-status evh-status--switchable" data-status="done"><span class="evh-status__dot"></span>Done</button>
-  <button class="evh-status evh-status--switchable" data-status="blocked"><span class="evh-status__dot"></span>Blocked</button>
+      <article class="cat-demo" data-name="Card">
+        <div class="cat-demo__preview is-block">
+<div class="evh-grid evh-grid--2">
+  <div class="evh-card"><h3 class="evh-subheading">Static</h3><p class="evh-text">Groups content without a title bar.</p></div>
+  <a class="evh-card evh-card--interactive" href="#surfaces"><h3 class="evh-subheading">Interactive</h3><p class="evh-text">The whole card is the link.</p></a>
 </div>
         </div>
+        <p class="cat-demo__note" data-es="&lt;code&gt;.evh-table-card&lt;/code&gt; de la 1.0 sigue funcionando y se ve igual."><code>.evh-table-card</code> from 1.0 still works and looks the same.</p>
       </article>
-
-      <article class="cat-demo" data-name="Task label" data-from="BaseTaskLabel">
-        <div class="cat-demo__preview">
-<span class="evh-task-label" style="--evh-label-color:#7c9fd6">backend</span>
-<span class="evh-task-label" style="--evh-label-color:#b08ad6">frontend</span>
-<span class="evh-task-label evh-task-label--md" style="--evh-label-color:#5aad8f">infra</span>
-<span class="evh-task-label evh-task-label--clickable" style="--evh-label-color:#d6ac4f">urgente</span>
-<span class="evh-task-label" style="--evh-label-color:#cf7f8f">bug<button class="evh-task-label__remove" aria-label="Quitar"><svg width="8" height="8"><use href="#i-x"/></svg></button></span>
+      <article class="cat-demo" data-name="Note">
+        <div class="cat-demo__preview is-block">
+<div class="evh-stack">
+  <div class="evh-note evh-note--info"><svg width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg><div class="evh-note__body"><b>Payment pending</b>The deposit of $12,500 starts the project.</div><button class="evh-btn evh-btn--primary">Pay now</button></div>
+  <div class="evh-note evh-note--warn"><div class="evh-note__body"><b>This draft has no dates</b>Add them before you send it.</div></div>
+  <div class="evh-note evh-note--danger"><div class="evh-note__body"><b>The payment failed</b>The bank rejected the card. Try another one.</div></div>
+</div>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Dot · Activity dot" data-from="BaseDot / BaseActivityDot">
-        <div class="cat-demo__preview">
-<span class="evh-dot evh-dot--xs"></span>
-<span class="evh-dot"></span>
-<span class="evh-dot evh-dot--md evh-dot--primary"></span>
-<span class="evh-dot evh-dot--md evh-dot--success"></span>
-<span class="evh-dot evh-dot--md evh-dot--warn"></span>
-<span class="evh-dot evh-dot--md evh-dot--danger"></span>
-<span class="evh-muted" style="margin-left:1rem">Refrescando</span>
-<span class="evh-activity-dot is-loading"><span class="evh-dot evh-dot--xs evh-dot--primary"></span></span>
+      <article class="cat-demo" data-name="Empty">
+        <div class="cat-demo__preview is-block">
+<section class="evh-panel">
+  <div class="evh-panel__head"><h3 class="evh-panel__title">Quotes</h3></div>
+  <div class="evh-empty"><b>No quotes yet</b>A quote becomes a contract when the client accepts it.<button class="evh-btn evh-btn--sm">New quote</button></div>
+</section>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Progress" data-from="BaseProgress">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="cat-stack">
+      <article class="cat-demo" data-name="Copyable code">
+        <div class="cat-demo__preview is-block">
+<div class="evh-code"><output>EVH-VPQ78N</output><button class="evh-btn evh-btn--ghost evh-btn--sm"><svg class="evh-btn__icon" width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Divider">
+        <div class="cat-demo__preview is-block">
+<hr class="evh-divider">
+        </div>
+      </article>
+    </section>
+    <section class="cat-section" id="data">
+      <h2 class="evh-heading" data-es="Datos">Data</h2>
+      <p class="evh-text cat-intro" data-es="El dorado marca solo el valor actual de un gráfico. Lo demás es tinta.">Gold marks only the current value of a chart. The rest is ink.</p>
+      <article class="cat-demo" data-name="Table with tabs and filters">
+        <div class="cat-demo__preview is-block">
+<section class="evh-panel">
+  <div class="evh-tabs" role="tablist">
+    <button class="evh-tab is-active" role="tab" aria-selected="true">All <small>9</small></button>
+    <button class="evh-tab" role="tab" aria-selected="false">In delivery <small>4</small></button>
+    <button class="evh-tab" role="tab" aria-selected="false">Drafts <small>1</small></button>
+  </div>
+  <div class="evh-toolbar">
+    <label class="evh-searchbox"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="evh-input" type="search" placeholder="Search projects" aria-label="Search projects"></label>
+    <div class="evh-segment" role="group" aria-label="Rep"><button aria-pressed="true">All reps</button><button aria-pressed="false">Ana</button><button aria-pressed="false">Beto</button></div>
+  </div>
+  <div class="evh-table-wrap">
+    <table class="evh-table">
+      <thead><tr><th>Project</th><th>Status</th><th class="is-num">Value</th><th>Collected</th></tr></thead>
+      <tbody>
+        <tr><td><b><a class="evh-row__link" href="#">Client portal</a></b><small>Acme Corp, US</small></td><td data-label="Status"><span class="evh-status" data-status="in-progress"><span class="evh-status__dot"></span>In progress</span></td><td class="is-num" data-label="Value">$18,000</td><td data-label="Collected"><div class="evh-progress evh-progress--inline"><div class="evh-progress__track"><div class="evh-progress__bar" style="width:50%"></div></div><span class="evh-progress__value">50%</span></div></td></tr>
+        <tr><td><b><a class="evh-row__link" href="#">Mobile app</a></b><small>Acme Corp, US</small></td><td data-label="Status"><span class="evh-status" data-status="ready"><span class="evh-status__dot"></span>Ready</span></td><td class="is-num" data-label="Value">$25,000</td><td data-label="Collected"><div class="evh-progress evh-progress--inline"><div class="evh-progress__track"><div class="evh-progress__bar" style="width:0%"></div></div><span class="evh-progress__value">0%</span></div></td></tr>
+        <tr><td><b><a class="evh-row__link" href="#">Online store</a></b><small>Cerro Verde Coffee, GT</small></td><td data-label="Status"><span class="evh-status" data-status="on-hold"><span class="evh-status__dot"></span>On hold</span></td><td class="is-num" data-label="Value">$14,000</td><td data-label="Collected"><div class="evh-progress evh-progress--inline"><div class="evh-progress__track"><div class="evh-progress__bar" style="width:50%"></div></div><span class="evh-progress__value">50%</span></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+        </div>
+        <p class="cat-demo__note" data-es="En el teléfono cada fila pasa a ser un bloque. &lt;code&gt;data-label&lt;/code&gt; le da nombre a cada celda.">On a phone each row becomes a block. <code>data-label</code> gives each cell its name.</p>
+      </article>
+      <article class="cat-demo" data-name="Columns">
+        <div class="cat-demo__preview is-block">
+<section class="evh-panel">
+  <div class="evh-panel__head"><h3 class="evh-panel__title">Collected by month</h3><span class="evh-panel__note">outlined: scheduled</span></div>
+  <div class="evh-panel__body">
+<ol class="evh-columns">
+  <li style="--v:.74"><b>$18.5k</b><i></i><span>Jul</span></li>
+  <li style="--v:.45"><b>$11.3k</b><i></i><span>Aug</span></li>
+  <li style="--v:1"><b>$25.1k</b><i></i><span>Sep</span></li>
+  <li style="--v:.27"><b>$6.8k</b><i></i><span>Oct</span></li>
+  <li style="--v:.11"><b>$2.7k</b><i></i><span>Nov</span></li>
+  <li class="is-now" style="--v:.36"><b>$9k</b><i></i><span>Dec</span></li>
+  <li class="is-planned" style="--v:.44"><b>$11k</b><i></i><span>Jan</span></li>
+</ol>
+  </div>
+</section>
+        </div>
+        <p class="cat-demo__note" data-es="Cada &lt;code&gt;&amp;lt;li&amp;gt;&lt;/code&gt; define &lt;code&gt;--v&lt;/code&gt; de 0 a 1.">Each <code>&lt;li&gt;</code> sets <code>--v</code> from 0 to 1.</p>
+      </article>
+      <article class="cat-demo" data-name="Bars">
+        <div class="cat-demo__preview is-block">
+<section class="evh-panel">
+  <div class="evh-panel__head"><h3 class="evh-panel__title">Pipeline by status</h3><span class="evh-panel__note">value of every project</span></div>
+  <div class="evh-panel__body">
+<ul class="evh-bars">
+  <li><span class="evh-status" data-status="in-progress"><span class="evh-status__dot"></span>Active</span><span class="evh-bars__track"><i style="--v:1"></i></span><b>$91.5k</b></li>
+  <li><span class="evh-status" data-status="ready"><span class="evh-status__dot"></span>Signed</span><span class="evh-bars__track"><i style="--v:.27"></i></span><b>$25k</b></li>
+  <li><span class="evh-status" data-status="on-hold"><span class="evh-status__dot"></span>On hold</span><span class="evh-bars__track"><i style="--v:.15"></i></span><b>$14k</b></li>
+</ul>
+  </div>
+</section>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Steps">
+        <div class="cat-demo__preview is-block">
+<div class="evh-card">
+  <ol class="evh-steps">
+    <li class="is-done">Draft</li><li class="is-done">Issued</li><li class="is-done">Signed</li><li class="is-active" aria-current="step">Active</li><li>Delivered</li>
+  </ol>
+</div>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Timeline">
+        <div class="cat-demo__preview is-block">
+<div class="evh-card">
+  <ol class="evh-timeline">
+    <li><b>Signed to active</b><small>Dec 26, advance payment received</small></li>
+    <li class="is-done"><b>Issued to signed</b><small>Dec 20</small></li>
+    <li class="is-done"><b>Draft to issued</b><small>Dec 18</small></li>
+  </ol>
+</div>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Progress">
+        <div class="cat-demo__preview is-block">
+<div class="evh-card">
   <div class="evh-progress">
-    <div class="evh-progress__header">
-      <span class="evh-progress__label">Avance</span>
-      <span class="evh-progress__value">64%</span>
-    </div>
+    <div class="evh-progress__header"><span class="evh-progress__label">Collected</span><span class="evh-progress__value">64%</span></div>
     <div class="evh-progress__track"><div class="evh-progress__bar" style="width:64%"></div></div>
   </div>
-  <div class="evh-progress evh-progress--success">
-    <div class="evh-progress__header">
-      <span class="evh-progress__label">Completado</span>
-      <span class="evh-progress__value">100%</span>
+</div>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Meter">
+        <div class="cat-demo__preview is-block">
+<div class="evh-card">
+  <div class="evh-meter">
+    <div class="evh-meter__legend">
+      <span class="evh-meter__item"><span class="evh-dot evh-dot--success"></span><span class="evh-meter__item-label">Done</span><span class="evh-meter__item-value">42</span></span>
+      <span class="evh-meter__item"><span class="evh-dot evh-dot--warn"></span><span class="evh-meter__item-label">In progress</span><span class="evh-meter__item-value">18</span></span>
+      <span class="evh-meter__item"><span class="evh-dot evh-dot--danger"></span><span class="evh-meter__item-label">Blocked</span><span class="evh-meter__item-value">6</span></span>
     </div>
-    <div class="evh-progress__track"><div class="evh-progress__bar" style="width:100%"></div></div>
-  </div>
-  <div class="evh-progress evh-progress--muted">
-    <div class="evh-progress__header">
-      <span class="evh-progress__label">Sin empezar</span>
-      <span class="evh-progress__value">8%</span>
+    <div class="evh-status-meter">
+      <div class="evh-status-meter__seg" data-status="done" style="width:64%"></div>
+      <div class="evh-status-meter__seg" data-status="in-progress" style="width:27%"></div>
+      <div class="evh-status-meter__seg" data-status="blocked" style="width:9%"></div>
     </div>
-    <div class="evh-progress__track"><div class="evh-progress__bar" style="width:8%"></div></div>
   </div>
 </div>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Meter group · Status meter" data-from="BaseMeterGroup / BaseStatusMeter">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="evh-meter">
-  <div class="evh-meter__legend">
-    <span class="evh-meter__item"><span class="evh-dot" style="background:var(--evh-status-done)"></span><span class="evh-meter__item-label">Done</span><span class="evh-meter__item-value">42</span></span>
-    <span class="evh-meter__item"><span class="evh-dot" style="background:var(--evh-status-in-progress)"></span><span class="evh-meter__item-label">In progress</span><span class="evh-meter__item-value">18</span></span>
-    <span class="evh-meter__item"><span class="evh-dot" style="background:var(--evh-status-blocked)"></span><span class="evh-meter__item-label">Blocked</span><span class="evh-meter__item-value">5</span></span>
-  </div>
-  <div class="evh-meter__track">
-    <div class="evh-meter__bar" style="width:64%;--evh-seg-color:var(--evh-status-done)"></div>
-    <div class="evh-meter__bar" style="width:27%;--evh-seg-color:var(--evh-status-in-progress)"></div>
-    <div class="evh-meter__bar" style="width:9%;--evh-seg-color:var(--evh-status-blocked)"></div>
+      <article class="cat-demo" data-name="Small stats">
+        <div class="cat-demo__preview is-block">
+<div class="evh-card">
+  <div class="evh-stats">
+    <div class="evh-stat"><div class="evh-stat__value">142</div><div class="evh-stat__label">Active tasks</div></div>
+    <div class="evh-stat"><div class="evh-stat__value">37</div><div class="evh-stat__label">In review</div></div>
+    <div class="evh-stat evh-stat--muted"><div class="evh-stat__value">6</div><div class="evh-stat__label">Blocked</div></div>
   </div>
 </div>
-<div class="evh-status-meter" style="margin-top:1.25rem">
-  <div class="evh-status-meter__seg" data-status="done" style="width:38%" title="Done: 19"></div>
-  <div class="evh-status-meter__seg" data-status="in-progress" style="width:24%" title="In progress: 12"></div>
-  <div class="evh-status-meter__seg" data-status="review" style="width:12%" title="Review: 6"></div>
-  <div class="evh-status-meter__seg" data-status="blocked" style="width:8%" title="Blocked: 4"></div>
-  <div class="evh-status-meter__seg" data-status="draft" style="width:18%" title="Draft: 9"></div>
-</div>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Stat · Stats group" data-from="BaseStat / BaseStatsGroup">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="evh-stats">
-  <div class="evh-stat"><div class="evh-stat__value">9030</div><div class="evh-stat__label">Tareas</div></div>
-  <div class="evh-stat evh-stat--primary"><div class="evh-stat__value">142</div><div class="evh-stat__label">Activas</div></div>
-  <div class="evh-stat evh-stat--muted"><div class="evh-stat__value">37</div><div class="evh-stat__label">Bloqueadas</div></div>
-</div>
-        </div>
-      </article>
-
-      <article class="cat-demo" data-name="Loader" data-from="BaseLoader">
-        <div class="cat-demo__preview">
-<span class="evh-loader evh-loader--sm" role="status" aria-label="Cargando">
-  <svg viewBox="0 0 508 309" xmlns="http://www.w3.org/2000/svg">
-    <rect class="evh-loader__pill" x="0" y="0" width="305" height="103" rx="51.5"/>
-    <rect class="evh-loader__pill" x="100" y="103" width="305" height="103" rx="51.5"/>
-    <rect class="evh-loader__pill" x="200" y="206" width="305" height="103" rx="51.5"/>
-  </svg>
-</span>
-<span class="evh-loader" role="status" aria-label="Cargando">
-  <svg viewBox="0 0 508 309" xmlns="http://www.w3.org/2000/svg">
-    <rect class="evh-loader__pill" x="0" y="0" width="305" height="103" rx="51.5"/>
-    <rect class="evh-loader__pill" x="100" y="103" width="305" height="103" rx="51.5"/>
-    <rect class="evh-loader__pill" x="200" y="206" width="305" height="103" rx="51.5"/>
-  </svg>
-</span>
-<span class="evh-loader evh-loader--lg" role="status" aria-label="Cargando">
-  <svg viewBox="0 0 508 309" xmlns="http://www.w3.org/2000/svg">
-    <rect class="evh-loader__pill" x="0" y="0" width="305" height="103" rx="51.5"/>
-    <rect class="evh-loader__pill" x="100" y="103" width="305" height="103" rx="51.5"/>
-    <rect class="evh-loader__pill" x="200" y="206" width="305" height="103" rx="51.5"/>
-  </svg>
-</span>
-        </div>
-      </article>
-      <p class="cat-note">
-        El SVG es de cada app — aquí se muestra la marca de Orkestrr. La hoja sólo anima los hijos de
-        <code>.evh-loader</code> con un pulso escalonado, así que tu producto pone el suyo sin tocar CSS.
-      </p>
     </section>
-
-    <!-- ═══════════ PERSONAS ═══════════ -->
-    <section class="cat-section" id="personas">
-      <div class="cat-section__head">
-        <h2 class="evh-heading">Personas</h2>
-        <p>El tinte por persona llega inline (<span class="cat-inline-code">--evh-avatar-bg</span>), derivado de su id. Sin tinte, el avatar se queda en el gris neutro — que es lo correcto para un placeholder suelto.</p>
-      </div>
-
-      <article class="cat-demo" data-name="Avatar" data-from="BaseAvatar">
+    <section class="cat-section" id="status">
+      <h2 class="evh-heading" data-es="Estado">Status</h2>
+      <p class="evh-text cat-intro" data-es="El punto lleva el color y la palabra queda en tinta, así todos los estados se leen igual.">The dot takes the color and the word stays in ink, so every status reads the same.</p>
+      <article class="cat-demo" data-name="Status">
+        <div class="cat-demo__preview">
+<span class="evh-status" data-status="draft"><span class="evh-status__dot"></span>Draft</span>
+<span class="evh-status" data-status="ready"><span class="evh-status__dot"></span>Ready</span>
+<span class="evh-status" data-status="in-progress"><span class="evh-status__dot"></span>In progress</span>
+<span class="evh-status" data-status="review"><span class="evh-status__dot"></span>Review</span>
+<span class="evh-status" data-status="blocked"><span class="evh-status__dot"></span>Blocked</span>
+<span class="evh-status" data-status="on-hold"><span class="evh-status__dot"></span>On hold</span>
+<span class="evh-status" data-status="done"><span class="evh-status__dot"></span>Done</span>
+<span class="evh-status" data-status="cancelled"><span class="evh-status__dot"></span>Cancelled</span>
+<button class="evh-status evh-status--switchable" data-status="in-progress"><span class="evh-status__dot"></span>In progress</button>
+        </div>
+        <p class="cat-demo__note" data-es="El último es un botón que abre un menú.">The last one is a button that opens a menu.</p>
+      </article>
+      <article class="cat-demo" data-name="Tag">
+        <div class="cat-demo__preview">
+<span class="evh-tag evh-tag--primary">Signer</span>
+<span class="evh-tag evh-tag--success">Paid</span>
+<span class="evh-tag evh-tag--info">Sent</span>
+<span class="evh-tag evh-tag--warn">Expires soon</span>
+<span class="evh-tag evh-tag--danger">49 days late</span>
+<span class="evh-tag evh-tag--secondary">In review</span>
+<span class="evh-tag evh-tag--muted">Individual</span>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Task label">
+        <div class="cat-demo__preview">
+<span class="evh-task-label" style="--evh-label-color:#6f93bc">backend</span>
+<span class="evh-task-label" style="--evh-label-color:#9a8fc4">frontend</span>
+<span class="evh-task-label evh-task-label--md" style="--evh-label-color:#5aad8f">infra</span>
+        </div>
+        <p class="cat-demo__note" data-es="El color lo elige una persona, por eso pinta el punto y nunca el texto.">A person picks the color, so it paints the dot and never the text.</p>
+      </article>
+      <article class="cat-demo" data-name="Dots and activity">
+        <div class="cat-demo__preview">
+<span class="evh-dot"></span>
+<span class="evh-dot evh-dot--primary"></span>
+<span class="evh-dot evh-dot--success"></span>
+<span class="evh-dot evh-dot--warn"></span>
+<span class="evh-dot evh-dot--danger"></span>
+<span class="evh-activity-dot is-loading"><span class="evh-dot evh-dot--xs evh-dot--primary"></span></span> <span class="evh-muted">refreshing</span>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Loader">
+        <div class="cat-demo__preview">
+<span class="evh-loader evh-loader--sm" role="status" aria-label="Loading">
+  <svg viewBox="0 0 160 40"><circle class="evh-loader__pill" cx="20" cy="20" r="16"/><circle class="evh-loader__pill" cx="80" cy="20" r="16"/><circle class="evh-loader__pill" cx="140" cy="20" r="16"/></svg>
+</span>
+<span class="evh-loader" role="status" aria-label="Loading">
+  <svg viewBox="0 0 160 40"><circle class="evh-loader__pill" cx="20" cy="20" r="16"/><circle class="evh-loader__pill" cx="80" cy="20" r="16"/><circle class="evh-loader__pill" cx="140" cy="20" r="16"/></svg>
+</span>
+        </div>
+        <p class="cat-demo__note" data-es="El producto pone su propio SVG. El sistema anima sus formas &lt;code&gt;.evh-loader__pill&lt;/code&gt;.">The product puts its own SVG. The system animates its <code>.evh-loader__pill</code> shapes.</p>
+      </article>
+    </section>
+    <section class="cat-section" id="people">
+      <h2 class="evh-heading" data-es="Personas">People</h2>
+      <p class="evh-text cat-intro" data-es="Un contorno y las iniciales. La foto o un color por persona son opcionales.">An outline and initials. A photo or a color per person is optional.</p>
+      <article class="cat-demo" data-name="Avatar">
         <div class="cat-demo__preview">
 <span class="evh-avatar evh-avatar--xs">AR</span>
-<span class="evh-avatar evh-avatar--sm">MO</span>
-<span class="evh-avatar evh-avatar--lg" style="--evh-avatar-bg:#2e3b52;--evh-avatar-fg:#9fc0f0;--evh-avatar-border:#3f5273">TK</span>
-<span class="evh-avatar evh-avatar--lg evh-avatar--primary">OK</span>
-<span class="evh-avatar evh-avatar--lg evh-avatar--muted">MD</span>
-<span class="evh-avatar evh-avatar--lg evh-avatar--square">SQ</span>
+<span class="evh-avatar">AR</span>
+<span class="evh-avatar evh-avatar--primary">CM</span>
+<span class="evh-avatar evh-avatar--square">AC</span>
+<span class="evh-avatar evh-avatar--lg">BM<span class="evh-avatar__status evh-avatar__status--online"></span></span>
 <span class="evh-avatar evh-avatar--lg evh-avatar--ring">RG</span>
-<span class="evh-avatar evh-avatar--lg">ON<span class="evh-avatar__status evh-avatar__status--online"></span></span>
-<span class="evh-avatar evh-avatar--lg">BZ<span class="evh-avatar__status evh-avatar__status--busy"></span></span>
-<span class="evh-avatar evh-avatar--xl">XL</span>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Avatar group" data-from="BaseAvatarGroup">
+      <article class="cat-demo" data-name="Avatar group">
         <div class="cat-demo__preview">
-<div class="evh-avatar-group">
-  <span class="evh-avatar" style="--evh-avatar-bg:#2e3b52;--evh-avatar-fg:#9fc0f0">AR</span>
-  <span class="evh-avatar" style="--evh-avatar-bg:#3d3350;--evh-avatar-fg:#c3a9e0">MO</span>
-  <span class="evh-avatar" style="--evh-avatar-bg:#2f4239;--evh-avatar-fg:#93cdb2">TK</span>
-  <span class="evh-avatar evh-avatar--count">+5</span>
-</div>
-<div class="evh-avatar-group evh-avatar-group--loose" style="margin-left:2rem">
-  <span class="evh-avatar evh-avatar--xs">AR</span>
-  <span class="evh-avatar evh-avatar--xs">MO</span>
-  <span class="evh-avatar evh-avatar--xs">TK</span>
-</div>
+<div class="evh-avatar-group"><span class="evh-avatar">AR</span><span class="evh-avatar">BM</span><span class="evh-avatar">CM</span><span class="evh-avatar evh-avatar--count">+5</span></div>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Member chips" data-from="BaseMemberChips">
-        <div class="cat-demo__preview cat-demo__preview--block">
+      <article class="cat-demo" data-name="Member chips">
+        <div class="cat-demo__preview">
 <div class="evh-member-chips">
-  <span class="evh-member-chip">
-    <span class="evh-avatar evh-avatar--xs" style="--evh-avatar-bg:#2e3b52;--evh-avatar-fg:#9fc0f0">AR</span>
-    <span class="evh-member-chip__name">Alex Rivera</span>
-    <button class="evh-member-chip__remove" aria-label="Quitar"><svg width="8" height="8"><use href="#i-x"/></svg></button>
-  </span>
-  <span class="evh-member-chip">
-    <span class="evh-avatar evh-avatar--xs" style="--evh-avatar-bg:#3d3350;--evh-avatar-fg:#c3a9e0">MO</span>
-    <span class="evh-member-chip__name">Mara Ortiz</span>
-    <button class="evh-member-chip__remove" aria-label="Quitar"><svg width="8" height="8"><use href="#i-x"/></svg></button>
-  </span>
-  <button class="evh-member-chip evh-member-chip--add">
-    <svg class="evh-btn__icon" width="10" height="10"><use href="#i-plus"/></svg>
-    <span class="evh-member-chip__name">Añadir</span>
-  </button>
+  <span class="evh-member-chip"><span class="evh-avatar evh-avatar--xs">AR</span><span class="evh-member-chip__name">Ana Ruiz</span><button class="evh-member-chip__remove" aria-label="Remove Ana Ruiz"><svg width="12" height="12" aria-hidden="true"><use href="#i-x"/></svg></button></span>
+  <span class="evh-member-chip"><span class="evh-avatar evh-avatar--xs">BM</span><span class="evh-member-chip__name">Beto Martínez</span><button class="evh-member-chip__remove" aria-label="Remove Beto Martínez"><svg width="12" height="12" aria-hidden="true"><use href="#i-x"/></svg></button></span>
+  <button class="evh-member-chip evh-member-chip--add"><svg width="12" height="12" aria-hidden="true"><use href="#i-plus"/></svg><span class="evh-member-chip__name">Add person</span></button>
 </div>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Member picker" data-from="BaseMemberPicker">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="evh-dropdown cat-w-20" data-dropdown style="display:block">
-  <button class="evh-picker" type="button" aria-expanded="false">
-    <span class="evh-picker__label">Asignar a…</span>
-    <svg class="evh-picker__caret" width="10" height="10"><use href="#i-chevron"/></svg>
-  </button>
+      <article class="cat-demo" data-name="Member picker">
+        <div class="cat-demo__preview">
+<div class="evh-dropdown" data-dropdown style="width:20rem;max-width:100%">
+  <button class="evh-picker evh-picker--empty" type="button" aria-expanded="false"><span class="evh-picker__label">Assign to a person</span><svg class="evh-picker__caret" width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg></button>
   <div class="evh-popover evh-popover--wide">
-    <div class="cat-row" style="gap:0.5rem;padding:0 0.5rem">
-      <svg width="14" height="14" style="color:var(--evh-text-subtle)"><use href="#i-search"/></svg>
-      <input class="evh-search" type="search" placeholder="Buscar persona…">
-    </div>
+    <input class="evh-search" type="search" placeholder="Search" aria-label="Search" style="padding-inline:10px">
     <hr class="evh-menu__separator">
-    <button class="evh-option is-selected">
-      <span class="cat-row" style="gap:0.6rem">
-        <span class="evh-avatar evh-avatar--xs" style="--evh-avatar-bg:#2e3b52;--evh-avatar-fg:#9fc0f0">AR</span>
-        <span class="evh-option__text"><span>Alex Rivera</span><span class="evh-option__description">alex@example.com</span></span>
-      </span>
-      <svg class="evh-option__check" width="12" height="12"><use href="#i-check"/></svg>
-    </button>
-    <button class="evh-option">
-      <span class="cat-row" style="gap:0.6rem">
-        <span class="evh-avatar evh-avatar--xs" style="--evh-avatar-bg:#3d3350;--evh-avatar-fg:#c3a9e0">MO</span>
-        <span class="evh-option__text"><span>Mara Ortiz</span><span class="evh-option__description">mara@example.com</span></span>
-      </span>
-    </button>
+    <button class="evh-option is-selected" type="button"><span class="evh-option__text"><span>Ana Ruiz</span><span class="evh-option__description">ana@example.com</span></span><svg class="evh-option__check" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></button>
+    <button class="evh-option" type="button"><span class="evh-option__text"><span>Beto Martínez</span><span class="evh-option__description">beto@example.com</span></span></button>
   </div>
 </div>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="User menu" data-from="BaseUserMenu">
+      <article class="cat-demo" data-name="User menu">
         <div class="cat-demo__preview">
 <div class="evh-dropdown" data-dropdown>
-  <button class="evh-user-btn" type="button" aria-haspopup="menu" aria-expanded="false">
-    <span class="evh-avatar evh-avatar--sm" style="--evh-avatar-bg:#2e3b52;--evh-avatar-fg:#9fc0f0">AR</span>
-    <span class="evh-dropdown-btn__content">
-      <span class="evh-dropdown-btn__label">Alex</span>
-      <span class="evh-label">Acme</span>
-    </span>
-    <svg class="evh-dropdown-btn__chevron" width="12" height="12"><use href="#i-chevron"/></svg>
-  </button>
-  <div class="evh-popover evh-popover--right">
-    <ul class="evh-menu" role="menu">
-      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="18" height="18"><use href="#i-settings"/></svg></span><span class="evh-menu__text">Mi cuenta</span></button></li>
-      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="18" height="18"><use href="#i-logout"/></svg></span><span class="evh-menu__text">Salir</span></button></li>
-    </ul>
-  </div>
-</div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ═══════════ ENTRADA ═══════════ -->
-    <section class="cat-section" id="entrada">
-      <div class="cat-section__head">
-        <h2 class="evh-heading">Entrada</h2>
-        <p>El caret del <span class="cat-inline-code">select</span> se pinta aquí, no se deja al sistema operativo: así el control se ve igual en macOS, Windows y Linux.</p>
-      </div>
-
-      <article class="cat-demo" data-name="Field · Input · Select" data-from="BaseSelect">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="cat-grid">
-  <label class="evh-field">
-    <span class="evh-field__label">Nombre del bundle</span>
-    <input class="evh-input" type="text" placeholder="Search Revamp">
-  </label>
-  <label class="evh-field">
-    <span class="evh-field__label">Estado</span>
-    <select class="evh-select">
-      <option>Draft</option>
-      <option selected>In Progress</option>
-      <option>Done</option>
-    </select>
-  </label>
-</div>
-        </div>
-      </article>
-
-      <article class="cat-demo" data-name="Option picker" data-from="BaseOptionPicker">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="evh-dropdown cat-w-20" data-dropdown style="display:block">
-  <button class="evh-picker evh-picker--empty" type="button" aria-expanded="false">
-    <span class="evh-picker__label">Elegir goal…</span>
-    <svg class="evh-picker__caret" width="10" height="10"><use href="#i-chevron"/></svg>
-  </button>
-  <div class="evh-popover evh-popover--wide">
-    <div class="cat-row" style="gap:0.5rem;padding:0 0.5rem">
-      <svg width="14" height="14" style="color:var(--evh-text-subtle)"><use href="#i-search"/></svg>
-      <input class="evh-search" type="search" placeholder="Buscar…">
-    </div>
-    <hr class="evh-menu__separator">
-    <button class="evh-option"><span class="evh-option__text"><span>Onboarding Rework</span><span class="evh-option__description">PRJ-12 → PRJ-40</span></span></button>
-    <button class="evh-option is-selected"><span class="evh-option__text"><span>Billing Migration</span><span class="evh-option__description">PRJ-41 → PRJ-58</span></span><svg class="evh-option__check" width="12" height="12"><use href="#i-check"/></svg></button>
-    <button class="evh-option"><span class="evh-option__text"><span>Audit Trail</span><span class="evh-option__description">6 tablas</span></span></button>
-  </div>
-</div>
-        </div>
-      </article>
-
-      <article class="cat-demo" data-name="Filter pills" data-from="BaseFilterPills">
-        <div class="cat-demo__preview cat-demo__preview--block">
-<div class="evh-filter-pills">
-  <button class="evh-filter-pill"><span class="evh-filter-pill__label">Estado: In Progress</span><svg class="evh-filter-pill__remove" width="8" height="8"><use href="#i-x"/></svg></button>
-  <button class="evh-filter-pill"><span class="evh-filter-pill__label">Asignado: Alex</span><svg class="evh-filter-pill__remove" width="8" height="8"><use href="#i-x"/></svg></button>
-  <button class="evh-filter-pill"><span class="evh-filter-pill__label">Etiqueta: backend</span><svg class="evh-filter-pill__remove" width="8" height="8"><use href="#i-x"/></svg></button>
-  <button class="evh-filter-clear">Limpiar todo</button>
-</div>
-        </div>
-      </article>
-
-      <article class="cat-demo" data-name="Filter popover" data-from="BaseFilterPopover">
-        <div class="cat-demo__preview">
-<div class="evh-dropdown" data-dropdown>
-  <button class="evh-filter-btn" type="button" aria-expanded="false">
-    <svg width="14" height="14"><use href="#i-filter"/></svg>
-    Filtros
-    <span class="evh-filter-badge">3</span>
-  </button>
-  <div class="evh-popover evh-popover--wide">
-    <span class="evh-label" style="padding:0 0.5rem">Estado</span>
-    <div style="margin-top:0.5rem">
-      <button class="evh-option is-selected"><span>In Progress</span><svg class="evh-option__check" width="12" height="12"><use href="#i-check"/></svg></button>
-      <button class="evh-option"><span>Blocked</span></button>
-      <button class="evh-option"><span>Done</span></button>
-    </div>
-    <hr class="evh-menu__separator">
-    <div class="cat-row" style="justify-content:flex-end;gap:0.5rem">
-      <button class="evh-btn evh-btn--ghost evh-btn--sm">Limpiar</button>
-      <button class="evh-btn evh-btn--primary evh-btn--sm">Aplicar</button>
-    </div>
-  </div>
-</div>
-        </div>
-      </article>
-
-      <article class="cat-demo" data-name="Date range" data-from="BaseDateRangePicker">
-        <div class="cat-demo__preview">
-<input class="evh-daterange" type="text" placeholder="Sin fechas" aria-label="Rango vacío">
-<input class="evh-daterange" type="text" value="2026-09-01 → 2026-09-30" aria-label="Rango elegido">
-        </div>
-      </article>
-      <p class="cat-note">
-        Vacío va con borde punteado, lleno con borde sólido: un rango sin definir se lee como un hueco por rellenar.
-        El calendario lo pone cada framework — <code>&lt;input type="date"&gt;</code> nativo sirve para la mayoría de los casos.
-      </p>
-    </section>
-
-    <!-- ═══════════ OVERLAY ═══════════ -->
-    <section class="cat-section" id="overlay">
-      <div class="cat-section__head">
-        <h2 class="evh-heading">Overlay</h2>
-        <p>Los diálogos van sobre <span class="cat-inline-code">&lt;dialog&gt;</span>: el backdrop, la capa superior y la tecla Escape son trabajo del navegador, no tuyo.</p>
-      </div>
-
-      <article class="cat-demo" data-name="Tooltip" data-from="BaseTooltip">
-        <div class="cat-demo__preview">
-<span class="evh-tooltip"><button class="evh-btn evh-btn--ghost">Arriba</button><span class="evh-tooltip__content" role="tooltip">Fecha de inicio</span></span>
-<span class="evh-tooltip evh-tooltip--bottom"><button class="evh-btn evh-btn--ghost">Abajo</button><span class="evh-tooltip__content" role="tooltip">Fecha de fin</span></span>
-<span class="evh-tooltip evh-tooltip--right"><button class="evh-btn evh-btn--ghost">Derecha</button><span class="evh-tooltip__content" role="tooltip">Para el riel de iconos</span></span>
-        </div>
-      </article>
-
-      <article class="cat-demo" data-name="Popover + menu" data-from="BaseDropdownButton (popover)">
-        <div class="cat-demo__preview">
-<div class="evh-dropdown" data-dropdown>
-  <button class="evh-btn evh-btn--ghost" type="button" aria-expanded="false">Abrir popover<svg class="evh-btn__icon"><use href="#i-chevron"/></svg></button>
+  <button class="evh-user-btn" type="button" aria-haspopup="menu" aria-expanded="false"><span class="evh-avatar evh-avatar--primary">CM</span><span class="evh-dropdown-btn__label">Carla</span><svg class="evh-dropdown-btn__chevron" width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg></button>
   <div class="evh-popover">
     <ul class="evh-menu" role="menu">
-      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="18" height="18"><use href="#i-check"/></svg></span><span class="evh-menu__text">Marcar como hecha</span></button></li>
-      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="18" height="18"><use href="#i-expand"/></svg></span><span class="evh-menu__text">Abrir en detalle</span></button></li>
+      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="16" height="16" aria-hidden="true"><use href="#i-settings"/></svg></span><span class="evh-menu__text">Settings</span></button></li>
+      <li><hr class="evh-menu__separator"></li>
+      <li><button class="evh-menu__item" role="menuitem"><span class="evh-menu__icon"><svg width="16" height="16" aria-hidden="true"><use href="#i-logout"/></svg></span><span class="evh-menu__text">Sign out</span></button></li>
     </ul>
   </div>
 </div>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Confirm dialog" data-from="BaseConfirmDialog">
+    </section>
+    <section class="cat-section" id="input">
+      <h2 class="evh-heading" data-es="Entrada">Input</h2>
+      <p class="evh-text cat-intro" data-es="Un campo conserva su contorno, porque indica dónde escribir.">A field keeps its outline, because it shows where to write.</p>
+      <article class="cat-demo" data-name="Fields">
+        <div class="cat-demo__preview is-block">
+<div class="evh-grid evh-grid--2">
+  <label class="evh-field"><span class="evh-field__label">Project name</span><input class="evh-input" type="text" value="Client portal"></label>
+  <label class="evh-field"><span class="evh-field__label">Company</span><select class="evh-select"><option>Choose a company</option><option>Acme Corp</option></select></label>
+  <label class="evh-field"><span class="evh-field__label">Amount</span><input class="evh-input" type="text" value="abc" aria-invalid="true" aria-describedby="amount-error"><span class="evh-field__error" id="amount-error">Write a number, for example 12500.</span></label>
+  <label class="evh-field"><span class="evh-field__label">Valid until</span><input class="evh-input" type="date"><span class="evh-field__help">Empty, the quote does not expire.</span></label>
+</div>
+<label class="evh-field" style="margin-top:16px"><span class="evh-field__label">Summary</span><textarea class="evh-input"></textarea></label>
+<label class="evh-check" style="margin-top:16px"><input type="checkbox" checked>Add sales tax</label>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Form in sections">
+        <div class="cat-demo__preview is-block">
+<div class="evh-card">
+  <section class="evh-form-section">
+    <div><h3 class="evh-subheading">Client</h3><p class="evh-label">Who signs the contract</p></div>
+    <div class="evh-form-section__fields"><label class="evh-field is-full"><span class="evh-field__label">Company</span><input class="evh-input" type="text"></label></div>
+  </section>
+  <section class="evh-form-section">
+    <div><h3 class="evh-subheading">Money</h3><p class="evh-label">Before tax</p></div>
+    <div class="evh-form-section__fields"><label class="evh-field"><span class="evh-field__label">Total amount</span><input class="evh-input" type="text"></label><label class="evh-field"><span class="evh-field__label">Currency</span><input class="evh-input" type="text" value="USD"></label></div>
+  </section>
+</div>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Option picker">
         <div class="cat-demo__preview">
-<button class="evh-btn evh-btn--danger" data-open-dialog="dlg-confirm">Eliminar bundle</button>
-<dialog class="evh-modal evh-modal--center" id="dlg-confirm">
-  <div class="evh-modal__icon evh-modal__icon--danger"><svg width="22" height="22"><use href="#i-warning"/></svg></div>
-  <h3 class="evh-modal__title">Eliminar bundle</h3>
-  <p class="evh-modal__message">Esta acción no se puede deshacer. Se eliminarán también sus goals y tareas.</p>
+<div class="evh-dropdown" data-dropdown style="width:20rem;max-width:100%">
+  <button class="evh-picker evh-picker--empty" type="button" aria-expanded="false"><span class="evh-picker__label">Choose a goal</span><svg class="evh-picker__caret" width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+  <div class="evh-popover evh-popover--wide">
+    <input class="evh-search" type="search" placeholder="Search" aria-label="Search" style="padding-inline:10px">
+    <hr class="evh-menu__separator">
+    <button class="evh-option" type="button"><span class="evh-option__text"><span>Onboarding rework</span><span class="evh-option__description">12 tasks</span></span></button>
+    <button class="evh-option is-selected" type="button"><span class="evh-option__text"><span>Billing migration</span><span class="evh-option__description">18 tasks</span></span><svg class="evh-option__check" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </div>
+</div>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Filters">
+        <div class="cat-demo__preview">
+<button class="evh-filter-btn" type="button"><svg width="14" height="14" aria-hidden="true"><use href="#i-filter"/></svg>Filters <span class="evh-filter-badge">2</span></button>
+<div class="evh-filter-pills">
+  <button class="evh-filter-pill"><span class="evh-filter-pill__label">Status: in progress</span><svg class="evh-filter-pill__remove" width="12" height="12" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <button class="evh-filter-pill"><span class="evh-filter-pill__label">Rep: Ana</span><svg class="evh-filter-pill__remove" width="12" height="12" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <button class="evh-filter-clear">Clear all</button>
+</div>
+        </div>
+      </article>
+      <article class="cat-demo" data-name="Date range">
+        <div class="cat-demo__preview">
+<input class="evh-daterange" type="text" placeholder="No dates" aria-label="Empty range">
+<input class="evh-daterange" type="text" value="2026-12-01 to 2026-12-31" aria-label="Range">
+        </div>
+        <p class="cat-demo__note" data-es="Un rango vacío lleva contorno punteado.">An empty range has a dashed outline.</p>
+      </article>
+    </section>
+    <section class="cat-section" id="overlays">
+      <h2 class="evh-heading" data-es="Capas">Overlays</h2>
+      <p class="evh-text cat-intro" data-es="Lo que tapa la página conserva un marco. Los diálogos son el elemento nativo dialog.">What covers the page keeps a frame. Dialogs are a native dialog element.</p>
+      <article class="cat-demo" data-name="Menu">
+        <div class="cat-demo__preview">
+<button class="evh-btn evh-popover__anchor" popovertarget="menu-demo">Open menu<svg class="evh-btn__icon" width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+<div class="evh-popover" id="menu-demo" popover>
+  <ul class="evh-menu" role="menu">
+    <li><button class="evh-menu__item" role="menuitem">View project</button></li>
+    <li><button class="evh-menu__item" role="menuitem">Edit project</button></li>
+    <li><hr class="evh-menu__separator"></li>
+    <li><button class="evh-menu__item evh-menu__item--danger" role="menuitem">Cancel project</button></li>
+  </ul>
+</div>
+        </div>
+        <p class="cat-demo__note" data-es="Usa el atributo nativo &lt;code&gt;popover&lt;/code&gt;, así que no necesita JavaScript. Si hay varios en una página, dale a cada par su propio &lt;code&gt;anchor-name&lt;/code&gt;.">It uses the native <code>popover</code> attribute, so it needs no JavaScript. With several on one page, give each pair its own <code>anchor-name</code>.</p>
+      </article>
+      <article class="cat-demo" data-name="Confirm dialog">
+        <div class="cat-demo__preview">
+<button class="evh-btn evh-btn--danger" data-open-dialog="dlg-confirm">Delete project</button>
+<dialog class="evh-modal" id="dlg-confirm" aria-labelledby="dlg-confirm-title">
+  <span class="evh-modal__icon evh-modal__icon--danger"><svg width="22" height="22" aria-hidden="true"><use href="#i-warning"/></svg></span>
+  <h3 class="evh-modal__title" id="dlg-confirm-title">Delete Client portal?</h3>
+  <p class="evh-modal__message">Its phases and quotes are deleted too. This cannot be undone.</p>
   <div class="evh-modal__actions">
-    <button class="evh-btn evh-btn--ghost" data-close-dialog>Cancelar</button>
-    <button class="evh-btn evh-btn--danger" data-close-dialog>Sí, eliminar</button>
+    <button class="evh-btn" data-close-dialog>Keep it</button>
+    <button class="evh-btn evh-btn--danger evh-btn--solid" data-close-dialog>Delete project</button>
   </div>
 </dialog>
         </div>
       </article>
-
-      <article class="cat-demo" data-name="Unsaved changes dialog" data-from="BaseUnsavedChangesDialog">
+      <article class="cat-demo" data-name="Unsaved changes">
         <div class="cat-demo__preview">
-<button class="evh-btn evh-btn--ghost" data-open-dialog="dlg-unsaved">Cerrar con cambios</button>
-<dialog class="evh-modal evh-modal--center" id="dlg-unsaved">
-  <div class="evh-modal__icon"><svg width="22" height="22"><use href="#i-warning"/></svg></div>
-  <h3 class="evh-modal__title">Cambios sin guardar</h3>
-  <p class="evh-modal__message">Tienes cambios sin guardar. ¿Quieres guardarlos antes de cerrar?</p>
+<button class="evh-btn" data-open-dialog="dlg-unsaved">Close with changes</button>
+<dialog class="evh-modal evh-modal--center" id="dlg-unsaved" aria-labelledby="dlg-unsaved-title">
+  <span class="evh-modal__icon"><svg width="22" height="22" aria-hidden="true"><use href="#i-warning"/></svg></span>
+  <h3 class="evh-modal__title" id="dlg-unsaved-title">Save your changes?</h3>
+  <p class="evh-modal__message">You edited this project and did not save it.</p>
   <div class="evh-modal__actions evh-modal__actions--stacked">
-    <button class="evh-btn evh-btn--solid" data-close-dialog>Guardar cambios</button>
-    <button class="evh-btn evh-btn--link" style="color:var(--evh-error)" data-close-dialog>Descartar cambios</button>
-    <button class="evh-btn evh-btn--ghost" data-close-dialog>Seguir editando</button>
+    <button class="evh-btn evh-btn--primary" data-close-dialog>Save changes</button>
+    <button class="evh-btn evh-btn--danger" data-close-dialog>Discard changes</button>
+    <button class="evh-btn evh-btn--ghost" data-close-dialog>Keep editing</button>
   </div>
 </dialog>
         </div>
       </article>
-      <p class="cat-note">
-        Tres salidas, ninguna segura de adivinar, así que van apiladas: guardar, descartar, seguir editando —
-        en ese orden de consecuencia.
-      </p>
+      <article class="cat-demo" data-name="Toast">
+        <div class="cat-demo__preview">
+<div class="evh-stack" style="align-items:flex-start;gap:8px">
+  <div class="evh-toast" role="status">Project saved</div>
+  <div class="evh-toast evh-toast--danger" role="alert">The file is larger than 10 MB</div>
+</div>
+        </div>
+        <p class="cat-demo__note" data-es="En un producto van dentro de &lt;code&gt;.evh-toasts&lt;/code&gt;, fijos en la esquina.">In a product they go inside <code>.evh-toasts</code>, fixed to the corner.</p>
+      </article>
+      <article class="cat-demo" data-name="Tooltip">
+        <div class="cat-demo__preview">
+<span class="evh-tooltip"><button class="evh-btn">Top</button><span class="evh-tooltip__content" role="tooltip">Start date</span></span>
+<span class="evh-tooltip evh-tooltip--bottom"><button class="evh-btn">Bottom</button><span class="evh-tooltip__content" role="tooltip">End date</span></span>
+<span class="evh-tooltip evh-tooltip--right"><button class="evh-btn">Right</button><span class="evh-tooltip__content" role="tooltip">For an icon rail</span></span>
+        </div>
+      </article>
     </section>
 
-    <!-- ═══════════ TOKENS ═══════════ -->
     <section class="cat-section" id="tokens">
-      <div class="cat-section__head">
-        <h2 class="evh-heading">Tokens</h2>
-        <p>Todo lo de arriba está escrito contra estas variables y nada más. Redefínelas y el catálogo entero cambia de piel.</p>
-      </div>
-      <div class="cat-demo">
-        <div class="cat-demo__bar"><span class="cat-demo__name">Superficies y texto</span><span class="cat-demo__from">evoheim.css</span></div>
-        <div class="cat-demo__preview" id="token-swatches"></div>
-      </div>
+      <h2 class="evh-heading">Tokens</h2>
+      <p class="evh-text cat-intro" data-es="Usa estos nombres en tu propio CSS, nunca un color directo. Cada uno funciona en los dos temas.">Use these names in your own CSS, never a raw color. Each one works in both themes.</p>
+      <div class="cat-swatches" id="swatches"></div>
     </section>
 
-    <p class="evh-subtitle" style="margin-top:4rem">Lo diseña y mantiene <a href="https://evoheim.com/en/nearshore-software-development/" style="color:var(--evh-accent)">Evoheim</a>, desarrollo de software nearshore para equipos de producto.</p>
-
+    <p class="evh-muted cat-end"><span data-es="Diseñado y mantenido por">Designed and maintained by</span> <a href="https://evoheim.com/en/nearshore-software-development/">Evoheim</a><span data-es=", desarrollo de software nearshore para equipos de producto.">, nearshore software development for product teams.</span></p>
   </main>
 </div>
-
 <script>
-// ── Catálogo: tema, acento, snippets y overlays. Nada de esto vive en la librería. ──
-
+// The catalogue's own behavior. The system has no JavaScript.
 const root = document.documentElement
+const $$ = (s, el = document) => [...el.querySelectorAll(s)]
+const save = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} }
+const load = (k) => { try { return localStorage.getItem(k) } catch (e) { return null } }
+const UI = { en: { copy: 'Copy', copied: 'Copied', markup: 'Markup' }, es: { copy: 'Copiar', copied: 'Copiado', markup: 'Código' } }
+let lang = 'en'
 
-// Tema
-document.getElementById('theme-seg').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-theme-set]')
-  if (!btn) return
-  root.dataset.theme = btn.dataset.themeSet
-  for (const b of e.currentTarget.children) b.setAttribute('aria-pressed', String(b === btn))
+document.getElementById('theme').addEventListener('click', () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+  root.dataset.theme = dark ? 'light' : 'dark'
+  save('evh-theme', root.dataset.theme)
 })
 
-// Dropdowns y pickers: la librería sólo define .is-open, el listener es de quien la use
-document.addEventListener('click', (e) => {
-  const trigger = e.target.closest('[data-dropdown] > button')
-  for (const d of document.querySelectorAll('[data-dropdown].is-open')) {
-    if (!trigger || d !== trigger.parentElement) {
-      d.classList.remove('is-open')
-      d.querySelector('button')?.setAttribute('aria-expanded', 'false')
-    }
-  }
-  if (trigger) {
-    const open = trigger.parentElement.classList.toggle('is-open')
-    trigger.setAttribute('aria-expanded', String(open))
-  }
-})
-
-// Diálogos nativos
-document.addEventListener('click', (e) => {
-  const opener = e.target.closest('[data-open-dialog]')
-  if (opener) document.getElementById(opener.dataset.openDialog).showModal()
-  const closer = e.target.closest('[data-close-dialog]')
-  if (closer) closer.closest('dialog').close()
-})
-
-// El snippet ES el preview: una sola fuente, imposible que se desincronicen
-for (const demo of document.querySelectorAll('.cat-demo[data-name]')) {
-  const preview = demo.querySelector('.cat-demo__preview')
-  const lines = preview.innerHTML.replace(/^\n+|\s+$/g, '').split('\n')
-  const indent = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length))
-  const markup = lines.map(l => l.slice(indent)).join('\n')
-
+// The snippet is the preview's own markup, so they cannot disagree.
+for (const demo of $$('.cat-demo')) {
+  const markup = demo.querySelector('.cat-demo__preview').innerHTML.trim()
   const bar = document.createElement('div')
   bar.className = 'cat-demo__bar'
-  bar.innerHTML = `<span class="cat-demo__name"></span><span class="cat-demo__from"></span>
-    <button class="evh-btn evh-btn--ghost evh-btn--sm cat-demo__copy" type="button">Copiar</button>`
-  bar.querySelector('.cat-demo__name').textContent = demo.dataset.name
-  bar.querySelector('.cat-demo__from').textContent = demo.dataset.from || ''
-  bar.querySelector('.cat-demo__copy').addEventListener('click', async (e) => {
+  bar.innerHTML = '<h3 class="evh-subheading"></h3><button class="evh-btn evh-btn--ghost evh-btn--sm" type="button" data-ui="copy"></button>'
+  bar.firstChild.textContent = demo.dataset.name
+  bar.lastChild.addEventListener('click', async (e) => {
     await navigator.clipboard.writeText(markup)
-    e.target.textContent = 'Copiado'
-    setTimeout(() => { e.target.textContent = 'Copiar' }, 1200)
+    e.target.textContent = UI[lang].copied
+    setTimeout(() => { e.target.textContent = UI[lang].copy }, 1200)
   })
   demo.prepend(bar)
-
-  const details = document.createElement('details')
-  details.className = 'cat-demo__code'
-  details.innerHTML = '<summary>Markup</summary><pre></pre>'
-  details.querySelector('pre').textContent = markup
-  demo.append(details)
+  const code = document.createElement('details')
+  code.className = 'cat-code'
+  code.innerHTML = '<summary data-ui="markup"></summary><pre></pre>'
+  code.lastChild.textContent = markup
+  demo.append(code)
 }
 
-// Muestrario de tokens
-const TOKENS = [
-  '--evh-page', '--evh-surface', '--evh-surface-raised', '--evh-border',
-  '--evh-accent', '--evh-success', '--evh-error', '--evh-info', '--evh-warning',
-  '--evh-text-heading', '--evh-text-body', '--evh-text-subtle', '--evh-text-muted',
-]
-document.getElementById('token-swatches').innerHTML = TOKENS.map(t => `
-  <span style="display:flex;align-items:center;gap:0.5rem">
-    <span style="width:1.5rem;height:1.5rem;border-radius:0.4rem;border:1px solid var(--evh-border);background:var(${t})"></span>
-    <code style="font-family:var(--evh-font-mono);font-size:0.7rem;color:var(--evh-text-subtle)">${t}</code>
-  </span>`).join('')
+for (const el of $$('[data-es]')) el.dataset.en = el.innerHTML
+function setLang(next) {
+  lang = next
+  root.lang = next
+  for (const el of $$('[data-es]')) el.innerHTML = el.dataset[next]
+  for (const el of $$('[data-ui]')) el.textContent = UI[next][el.dataset.ui]
+  for (const b of $$('#lang button')) b.setAttribute('aria-pressed', String(b.dataset.lang === next))
+  save('evh-lang', next)
+}
+document.getElementById('lang').addEventListener('click', (e) => { if (e.target.dataset.lang) setLang(e.target.dataset.lang) })
+setLang(load('evh-lang') === 'es' ? 'es' : 'en')
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.cat-demo a[href="#"]')) e.preventDefault()
+  const opener = e.target.closest('[data-open-dialog]')
+  if (opener) document.getElementById(opener.dataset.openDialog).showModal()
+  e.target.closest('[data-close-dialog]')?.closest('dialog').close()
+  const pressed = e.target.closest('.cat-demo .evh-segment button')
+  if (pressed) for (const b of pressed.parentElement.children) b.setAttribute('aria-pressed', String(b === pressed))
+  const trigger = e.target.closest('[data-dropdown] > button')
+  for (const d of $$('[data-dropdown]')) {
+    const open = trigger?.parentElement === d ? !d.classList.contains('is-open') : d.classList.contains('is-open') && d.contains(e.target)
+    d.classList.toggle('is-open', open)
+    d.querySelector('button').setAttribute('aria-expanded', String(open))
+  }
+})
+
+const spy = new IntersectionObserver((seen) => {
+  for (const s of seen) if (s.isIntersecting) for (const a of $$('.evh-nav__item')) a.toggleAttribute('aria-current', a.hash === '#' + s.target.id)
+}, { rootMargin: '-10% 0px -80%' })
+for (const s of $$('#start, .cat-section')) spy.observe(s)
+
+document.getElementById('swatches').innerHTML = ['page', 'tint', 'track', 'surface', 'border', 'border-strong', 'text-heading', 'text-body', 'text-subtle', 'accent', 'success', 'success-ink', 'error', 'error-ink', 'info', 'info-ink', 'warning', 'warning-ink']
+  .map((t) => `<div class="cat-swatch"><i style="background:var(--evh-${t})"></i><code>--evh-${t}</code></div>`).join('')
 </script>
 </body>
 </html>
