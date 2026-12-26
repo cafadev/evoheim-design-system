@@ -1,87 +1,62 @@
 # Evoheim Design System
 
 The house look as plain HTML and CSS: no build step, no dependencies, no
-JavaScript. It belongs to Evoheim, not to any one product — Orkestrr is its
-first consumer and runs on Vue 3, but nothing else in the ecosystem has to.
+JavaScript. Every Evoheim product ships `evoheim.css` unchanged.
 
 ```
-evoheim.css       the whole system: tokens, then components. One <link>.
-index.html        the catalogue: every component, its variants, copyable markup
-PRINCIPLES.md     why the system looks like this, and what must not change
-check-classes.mjs guards the catalogue against the stylesheet
+evoheim.css         the whole system: tokens, layout, components
+example.html        a whole screen to copy into a new project
+index.html          the catalogue: every component with copyable markup
+PRINCIPLES.md       why it looks like this, and what must not change
+build-catalogue.py  writes index.html and example.html
+check-classes.mjs   checks that the pages only use classes that exist
 ```
-
-Every product ships `evoheim.css` unchanged. The look is shared, not themed
-per app.
 
 **The catalogue is the documentation:** <https://cafadev.github.io/evoheim-design-system/>
 
 ## Use it
 
-Straight from the CDN — no install, no build, no package manager:
-
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cafadev/evoheim-design-system@v1.0.0/evoheim.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cafadev/evoheim-design-system@v2.0.0/evoheim.css">
 
 <body class="evh-base">
-  <button class="evh-btn evh-btn--primary">Create task</button>
+  <button class="evh-btn evh-btn--primary">New project</button>
 </body>
 ```
 
-Pin the tag. `@main` always serves the latest commit, which means a change here
-can move a product's UI without that product doing anything — fine while you are
-trying it out, wrong for anything live.
+Pin the tag. `@main` serves the latest commit, so a change here would move a live
+product. Copying `evoheim.css` into the project works too: it is one file.
 
-Vendoring works too: copy `evoheim.css` into the project. It is one file with no
-dependencies, so there is nothing to keep in sync but the file itself.
+Fonts are not bundled. Inter needs weight 300, which titles use. Montserrat is
+only for the EVOHEIM wordmark.
 
-```bash
-curl -o public/evoheim.css \
-  https://raw.githubusercontent.com/cafadev/evoheim-design-system/v1.0.0/evoheim.css
-```
-
-`.evh-base` adopts the canvas — background, text colour, font, the mode-specific
-texture. It is optional; every component stands on its own inside an app that
-already owns its page background.
-
-Inter is expected but not bundled:
-
-```html
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap">
-```
+For a new screen, start from [example.html](example.html). It has the navigation,
+the page header, metrics, a chart, a list and a table, and it works on a phone.
 
 ## Theme it
 
-Dark applies when `<html>` carries `data-theme="dark"` or the class `dark`, and
-by default when the OS asks for dark. Force light with `data-theme="light"`.
+The theme follows the system. Force it on `<html>` with `data-theme="light"` or
+`data-theme="dark"`. The class `dark` works too.
 
-```html
-<html data-theme="dark">
-```
+## Tokens
 
-See [PRINCIPLES.md](PRINCIPLES.md) for the five principles behind the look and
-the full do/avoid checklist.
+Write your own CSS with the tokens, never with a raw color:
 
-## The accent is not a per-product setting
+| Token | For |
+| --- | --- |
+| `--evh-page` | the page |
+| `--evh-tint` | a component on the page |
+| `--evh-track` | the empty part of a bar |
+| `--evh-surface` | what floats: menus and dialogs |
+| `--evh-text-heading`, `-body`, `-subtle` | ink, from strong to quiet |
+| `--evh-border`, `--evh-border-strong` | a line between rows, the outline of a control |
+| `--evh-success`, `-error`, `-info`, `-warning` | fill of a dot or a bar |
+| the same with `-ink` | text in that color |
+| `--evh-gap`, `--evh-pad` | space between components, and inside one |
 
-Amber is the ecosystem's accent. Every app built on this sheet uses the same
-one — do not fork it per product.
-
-It still lives behind a single variable, for a different reason: no component
-rule carries a literal amber. Every translucent accent surface derives from
-`--evh-accent` with `color-mix()`:
-
-```css
-background: var(--evh-accent-bg);          /* accent at 15% */
-border-color: var(--evh-accent-border);    /* accent at 30% */
-```
-
-So if the ecosystem ever retunes its amber, it retunes in one line — in the
-tokens block at the top of `evoheim.css`, once, for everyone. Not in each app.
-
-What a product *may* change is nothing about colour: fonts stay, surfaces stay,
-radii stay. If a new product genuinely needs a different visual identity, that is
-a conversation about the identity, not a variable to override in its stylesheet.
+The gold accent belongs to Evoheim, not to a product. No app redefines
+`--evh-accent` or any other token.
 
 ## Behaviour is yours
 
@@ -93,6 +68,7 @@ reads a state class, so any framework can drive it:
 | `.is-open` | `.evh-dropdown` or `.evh-popover` | the panel is visible |
 | `.is-selected` | `.evh-option` | the row is chosen |
 | `.is-loading` / `.is-done` | `.evh-activity-dot` | a fetch is running / just finished |
+| `.is-active` | `.evh-tab`, `.evh-nav__item`, `.evh-steps li` | the current one; tabs and navigation also read `aria-current` |
 | `.is-disabled` | `.evh-btn` | same as the `disabled` attribute, for non-buttons |
 
 ### HTMX
@@ -125,40 +101,39 @@ render it with `.is-open` already applied.
 ### Native primitives
 
 Dialogs are `<dialog>`, so the backdrop, the top layer and the Escape key are
-the browser's job — `.evh-modal` styles it and `::backdrop`. Popovers also
+the browser's job. `.evh-modal` styles it and `::backdrop`. Popovers also
 accept the native `popover` attribute, in which case the browser handles
 open/close and CSS anchor positioning keeps the panel under its trigger.
 
-## Provenance
+## Move from 1.0
 
-The catalogue was ported from Orkestrr's 37 `Base*.vue` components, faithfully,
-with three deliberate divergences — each fixing a bug rather than copying it:
+Every class and token of 1.0 still exists, so changing the version in the link is
+enough to get the new look. Then check these, because their look changed:
 
-1. `BaseText`, `BaseMuted`, `BaseSubtitle` and `BaseLabel` hardcode dark-mode
-   greys and are near-invisible in light mode. Here they use tokens.
-2. The glass popover recipe is copy-pasted three times in the Vue source — its
-   own comment says so. Here it is one `.evh-popover`.
-3. `BaseUnsavedChangesDialog` hardcodes `#171717` / `#262626`. Here it uses the
-   surface tokens.
+1. `.evh-btn` alone is now an outline. Mark the main action with `--primary`, one
+   per view. `--solid` looks the same as `--primary`.
+2. `.evh-btn--danger` is an outline with red text. For the last step of a
+   destructive dialog, use `--danger --solid`.
+3. `.evh-tag` has no fill and no pill.
+4. Labels and titles are no longer uppercase. Remove uppercase from your own CSS.
+5. Load Inter 300. Weights 700 and 900 are no longer used.
+6. Tokens such as `--evh-glass-bg` and `--evh-card-shadow` stay as aliases of the
+   flat values. Do not use them in new code.
 
 ## Check
 
 ```bash
+python3 build-catalogue.py
 node check-classes.mjs
-```
-
-Fails if `index.html` uses an `evh-` class that `evoheim.css` does not define.
-Run it after editing either file.
-
-Serve the catalogue locally while you work on it:
-
-```bash
 python3 -m http.server 4321
 ```
 
+Edit the markup in `build-catalogue.py`, not in the pages. The check fails if a
+page uses an `evh-` class that `evoheim.css` does not define.
+
 ## Browser support
 
-`color-mix()`, `:has()`-free selectors, `backdrop-filter`, `<dialog>` — all
-baseline in Chrome, Safari and Firefox since 2023. CSS anchor positioning
-(Chrome 125+) is only used for the optional native-`popover` path; the
-class-driven path works everywhere.
+Chrome 123, Safari 17.5 and Firefox 120. The limit is `light-dark()`: an older
+browser loses the colors. Native popovers use CSS anchor positioning to sit under
+their button; without it they open in the center of the screen. Popovers that open
+with `.is-open` do not need it.

@@ -1,98 +1,47 @@
-# Principios
+# Principles
 
-> Por qué el sistema es así y qué no se toca. Cómo se usa está en
-> [README.md](README.md); cómo se ve, en el catálogo.
+What makes a screen look like Evoheim, and what must not change.
 
----
+## 1. One plane
 
-## Principios
+The page, the navigation and the content share one background. Nothing sits in an
+inset sheet. One hairline separates the navigation.
 
-Cinco, y gobiernan cualquier pantalla nueva:
+## 2. A component is a faint tint
 
-1. **Ónix, no negro plano.** El lienzo es una escala de grises cálidos y profundos.
-   Nunca `#000` de fondo; nunca `#fff` puro como página en claro. Hoy son `#141416`
-   (oscuro, carbón mate) y `#faf9f7` (claro, off-white cálido).
-2. **Un solo acento, usado con disciplina.** El ámbar es la única voz de color de
-   marca. Aparece en lo interactivo, lo activo y lo destacado — no en decoración.
-   Los colores de estado son funcionales, no de marca.
-3. **Vidrio sobre lienzo.** Las superficies flotan: paneles semitransparentes con
-   `backdrop-filter: blur()` y bordes de 1px de bajísimo contraste. Profundidad sin
-   sombras pesadas.
-4. **Tipografía con peso.** Los títulos son `900` con tracking apretado; los
-   metadatos son de 10px, en mayúsculas y con tracking muy abierto. El contraste
-   entre ambos crea la jerarquía, no el color.
-5. **Movimiento tranquilo.** 300 ms `ease-out` por defecto, no 150 ms. Todo se
-   asienta con suavidad; nada rebota ni llama la atención sobre sí mismo.
+A component is 4% of the ink over the page, with 16px between components. The tint
+alone marks its limits: no border, no shadow, no blur. Hairlines appear only inside
+it, between rows.
 
-**Dark-first, light completo.** El tema por defecto es oscuro, pero cada token existe
-en ambos modos y el sistema es plenamente funcional en claro.
+What covers the page, such as a menu or a dialog, has a frame.
 
----
+## 3. One solid button per view
 
-## El acento no es un ajuste por producto
+The main action is solid ink. Every other control is an outline or plain text. If a
+view has two solid buttons, one of them is wrong.
 
-**Decidido el 2026-09-19.** El ámbar es de Evoheim, no de Orkestrr ni de ninguna app
-concreta. Todos los productos envían `evoheim.css` sin tocar.
+## 4. Gold is Evoheim
 
-| Capa | ¿Cambia por producto? |
-|---|---|
-| Neutrales ónix | ❌ No |
-| Tokens semánticos | ❌ No |
-| Acento ámbar | ❌ **No** |
-| Colores de estado | ❌ No |
-| Tipografía, radios, movimiento | ❌ No |
-| Intensidad del hero glow | ⚙️ Ajustable (fuerte en landing, sutil en app) |
+It appears in the logo, the loader, the focus ring and the current value of a chart.
+It is never a button or a background. No product changes it.
 
-El acento sigue viviendo detrás de una sola variable (`--evh-accent`), pero por otra
-razón: ninguna regla de componente contiene un ámbar literal. Todas las superficies
-traslúcidas salen de ella con `color-mix()`:
+## 5. Color means status
 
-```css
-background: var(--evh-accent-bg);        /* acento al 15% */
-border-color: var(--evh-accent-border);  /* acento al 30% */
-```
+A status has its own color, on a dot or on its word, never as a filled pill. Color
+always comes with a word, so nobody needs to tell colors apart.
 
-Así, el día que el ecosistema retoque su ámbar, se retoca en una línea para todos —
-no en cada app.
+## 6. Size and ink make the hierarchy
 
-Si un producto nuevo necesita de verdad otra identidad visual, eso es una
-conversación sobre la identidad, no una variable que se pisa en su hoja de estilos.
+Titles and large numbers are light (300) and big. The rest is 400 or 500. Text is in
+sentence case and never under 11px. All text reaches 4.5:1 on its background.
 
----
+## Do and avoid
 
-## Qué hacer y qué evitar
-
-**Haz:**
-- Consumir tokens semánticos (`--evh-text-heading`, `--evh-surface`…), nunca hex crudos.
-- Un solo acento por pantalla; el resto en neutrales.
-- Títulos en `900` con tracking apretado; metadatos de 10px en mayúsculas.
-- Estados con el patrón *tinted pill*: 15% de fondo, color pleno en el texto, 30% en el borde.
-- Foco de inputs en el acento.
-- Transiciones de 300 ms, y respetar `prefers-reduced-motion`.
-- Verificar cada pantalla en **claro y oscuro**.
-
-**Evita:**
-- `#000` de fondo o `#fff` como página.
-- Botones de acento sólidos y saturados — el sistema es *tinted*, más sobrio. La
-  excepción es el botón que carga la decisión en un diálogo (`.evh-btn--solid`).
-- Radios pequeños en tarjetas: las cards usan `2rem`.
-- Un segundo color de marca compitiendo con el acento.
-- `backdrop-filter` en contenedores que alberguen modales o popovers — atrapa la capa
-  superior. Para eso está `.evh-table-card`.
-- Sombras duras y negras; prefiere difusas más un glow de color.
-
----
-
-## Comportamiento
-
-La hoja estiliza estado, no lo gestiona. Cada componente interactivo lee una clase,
-así que cualquier framework puede conducirlo: `.is-open`, `.is-selected`,
-`.is-loading`, `.is-done`, `.is-disabled`. Los diálogos van sobre `<dialog>` y los
-popovers aceptan el atributo `popover` nativo.
-
-El detalle por framework está en [`design-system/README.md`](design-system/README.md).
-
----
-
-*Fuente de verdad: `design-system/evoheim.css`. El catálogo (`design-system/index.html`)
-es su documentación y se valida con `node design-system/check-classes.mjs`.*
+| Do | Avoid |
+| --- | --- |
+| Name a list by what it holds: "Needs attention" | A label above every title |
+| At most three metrics, each with a line that explains it | A row of icon cards |
+| An outline for controls, a tint for components | A border around every component |
+| 6px corners on controls, 10px on components | Pills and large corners |
+| Short transitions of color and opacity | Things that lift, glow or pulse |
+| A table that becomes blocks on a phone | A table that scrolls sideways |

@@ -4,7 +4,7 @@
  *
  *   node check-classes.mjs
  *
- * Fails when index.html uses an `evh-` class that evoheim.css never defines —
+ * Fails when index.html or example.html uses an `evh-` class that evoheim.css never defines —
  * a typo in the markup, or a class renamed on one side only. Also lists classes
  * the stylesheet defines but the catalogue never shows, which is the other half
  * of the drift: a component nobody can see is a component nobody maintains.
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const html = readFileSync(join(here, 'index.html'), 'utf8')
+const html = ['index.html', 'example.html'].map((f) => readFileSync(join(here, f), 'utf8')).join('\n')
 const css = readFileSync(join(here, 'evoheim.css'), 'utf8')
 
 // Classes the markup asks for
@@ -39,14 +39,14 @@ const missing = [...used].filter((c) => !defined.has(c)).sort()
 const unused = [...defined].filter((c) => !used.has(c)).sort()
 
 if (unused.length) {
-  console.warn(`⚠ ${unused.length} clases sin demo en el catálogo:`)
+  console.warn(`⚠ ${unused.length} classes without a demo:`)
   console.warn('  ' + unused.join(' '))
 }
 
 if (missing.length) {
-  console.error(`\n✗ ${missing.length} clases usadas en index.html sin regla en evoheim.css:`)
+  console.error(`\n✗ ${missing.length} classes used in the pages without a rule in evoheim.css:`)
   console.error('  ' + missing.join(' '))
   process.exit(1)
 }
 
-console.log(`\n✓ ${used.size} clases del catálogo existen en evoheim.css`)
+console.log(`\n✓ ${used.size} classes used in the pages exist in evoheim.css`)
